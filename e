@@ -484,8 +484,6 @@ end
 -- ELEMENT: TOGGLE
 -- ============================================================
 
-function Window.ElementSection.prototype -- placeholder
-end
 
 local ElementMethods = {}
 
