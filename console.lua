@@ -1,114 +1,153 @@
 --[[
-    WinConsole — Roblox executor console UI library
-    Style: dark translucent terminal, command input, log output
-    Original code.
+    Winvhv Console UI — sharp dark terminal + top control panel
+    Roblox native instances, no ImGui. Original code.
 ]]
 
-local WinConsole = {}
-WinConsole.__index = WinConsole
+local Winvhv = {}
+Winvhv.__index = Winvhv
 
-local Services = {
-    TweenService = game:GetService("TweenService"),
-    UserInputService = game:GetService("UserInputService"),
-    CoreGui = game:GetService("CoreGui"),
-    Players = game:GetService("Players"),
-    HttpService = game:GetService("HttpService"),
-}
+local UIS = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
 
 local Theme = {
-    Bg          = Color3.fromRGB(20, 14, 16),
-    BgTrans     = 0.12,
-    Panel       = Color3.fromRGB(28, 20, 24),
-    Title       = Color3.fromRGB(240, 235, 238),
-    Text        = Color3.fromRGB(210, 205, 210),
-    TextDim     = Color3.fromRGB(140, 130, 138),
-    Accent      = Color3.fromRGB(230, 70, 90),
-    Green       = Color3.fromRGB(90, 220, 120),
-    Border      = Color3.fromRGB(50, 38, 44),
-    InputBg     = Color3.fromRGB(16, 11, 13),
-    Scroll      = Color3.fromRGB(70, 55, 62),
+    Bg          = Color3.fromRGB(18, 6, 10),
+    BgTrans     = 0.04,
+    TitleBg     = Color3.fromRGB(24, 8, 12),
+    FooterBg    = Color3.fromRGB(26, 9, 13),
+    Text        = Color3.fromRGB(215, 205, 208),
+    TextDim     = Color3.fromRGB(140, 125, 130),
+    Red         = Color3.fromRGB(220, 45, 65),
+    RedBright   = Color3.fromRGB(255, 70, 90),
+    White       = Color3.fromRGB(245, 245, 248),
+    PanelBg     = Color3.fromRGB(28, 8, 12),
+    PanelBtn    = Color3.fromRGB(45, 14, 20),
+    Border      = Color3.fromRGB(48, 16, 22),
 }
-WinConsole.Theme = Theme
+Winvhv.Theme = Theme
 
 local function new(class, props)
-    local inst = Instance.new(class)
+    local i = Instance.new(class)
     for k, v in pairs(props or {}) do
-        if k ~= "Parent" then inst[k] = v end
+        if k ~= "Parent" then i[k] = v end
     end
-    if props and props.Parent then inst.Parent = props.Parent end
-    return inst
-end
-
-local function corner(parent, r)
-    return new("UICorner", { CornerRadius = UDim.new(0, r or 4), Parent = parent })
-end
-
-local function stroke(parent, color, t)
-    return new("UIStroke", { Color = color or Theme.Border, Thickness = t or 1, Parent = parent })
+    if props and props.Parent then i.Parent = props.Parent end
+    return i
 end
 
 local function getGui()
-    local ok, g = pcall(function() return gethui and gethui() or Services.CoreGui end)
-    if ok and g then return g end
-    return Services.CoreGui
+    local ok, g = pcall(function() return gethui and gethui() or CoreGui end)
+    return ok and g or CoreGui
 end
 
 local Screen = new("ScreenGui", {
-    Name = "WinConsole",
+    Name = "WinvhvUI",
     ResetOnSpawn = false,
     IgnoreGuiInset = true,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 })
 Screen.Parent = getGui()
-WinConsole.Screen = Screen
+Winvhv.Screen = Screen
 
 -- ============================================================
 -- CONSOLE
 -- ============================================================
 
-function WinConsole:New(opts)
+function Winvhv:New(opts)
     opts = opts or {}
-    local self = setmetatable({}, WinConsole)
+    local self = setmetatable({}, Winvhv)
     self.Logs = {}
     self.Commands = {}
     self.History = {}
     self.HistoryIndex = 0
-    self.MaxLogs = opts.MaxLogs or 200
+    self.MaxLogs = 200
 
-    local username = Services.Players.LocalPlayer.Name
-    local title = opts.Title or ("Winvhv · " .. username)
-    local version = opts.Version or "2we [MACRO]"
+    local player = Players.LocalPlayer
+    local username = opts.User or (player and player.Name) or "user"
+    local titleText = "Winvhv · " .. username
+    local versionText = opts.Version or "2we [MACRO]"
 
-    -- Root
+    -- Top control panel (Close / compile / select) — like screenshot 2
+    local topPanel = new("Frame", {
+        Name = "TopPanel",
+        BackgroundColor3 = Theme.PanelBg,
+        BackgroundTransparency = 0.05,
+        BorderSizePixel = 0,
+        Size = UDim2.fromOffset(150, 54),
+        Position = UDim2.new(0.5, 0, 0, 8),
+        AnchorPoint = Vector2.new(0.5, 0),
+        Parent = Screen,
+        Visible = opts.ShowTopPanel ~= false,
+    })
+    new("UIStroke", { Color = Theme.Border, Thickness = 1, Parent = topPanel })
+
+    local closeTop = new("TextButton", {
+        Text = "Close",
+        Font = Enum.Font.Gotham,
+        TextSize = 11,
+        TextColor3 = Theme.White,
+        BackgroundColor3 = Theme.PanelBtn,
+        BackgroundTransparency = 0.1,
+        Size = UDim2.new(1, -8, 0, 16),
+        Position = UDim2.new(0, 4, 0, 3),
+        AutoButtonColor = false,
+        Parent = topPanel,
+    })
+
+    local compileBtn = new("TextButton", {
+        Text = "compile",
+        Font = Enum.Font.Gotham,
+        TextSize = 10,
+        TextColor3 = Theme.Text,
+        BackgroundTransparency = 1,
+        Size = UDim2.new(0.5, -4, 0, 22),
+        Position = UDim2.new(0, 4, 0, 24),
+        AutoButtonColor = false,
+        Parent = topPanel,
+    })
+    local selectBtn = new("TextButton", {
+        Text = "select",
+        Font = Enum.Font.Gotham,
+        TextSize = 10,
+        TextColor3 = Theme.Text,
+        BackgroundTransparency = 1,
+        Size = UDim2.new(0.5, -4, 0, 22),
+        Position = UDim2.new(0.5, 0, 0, 24),
+        AutoButtonColor = false,
+        Parent = topPanel,
+    })
+
+    -- Main console window
     local root = new("Frame", {
         Name = "ConsoleRoot",
         BackgroundColor3 = Theme.Bg,
         BackgroundTransparency = Theme.BgTrans,
-        Size = opts.Size or UDim2.fromOffset(520, 260),
-        Position = UDim2.new(0.5, 0, 0.5, 0),
+        BorderSizePixel = 0,
+        Size = opts.Size or UDim2.fromOffset(540, 240),
+        Position = opts.Position or UDim2.new(0.5, 0, 0.5, 0),
         AnchorPoint = Vector2.new(0.5, 0.5),
         Parent = Screen,
         ClipsDescendants = true,
     })
-    corner(root, 2)
-    stroke(root, Theme.Border, 1)
+    new("UIStroke", { Color = Theme.Border, Thickness = 1, Parent = root })
     self.Root = root
+    self.TopPanel = topPanel
 
     -- Title bar
     local titleBar = new("Frame", {
         Name = "TitleBar",
-        BackgroundColor3 = Theme.Panel,
-        BackgroundTransparency = 0.15,
-        Size = UDim2.new(1, 0, 0, 24),
+        BackgroundColor3 = Theme.TitleBg,
+        BackgroundTransparency = 0.1,
+        BorderSizePixel = 0,
+        Size = UDim2.new(1, 0, 0, 22),
         Parent = root,
     })
-    corner(titleBar, 2)
 
     new("TextLabel", {
-        Text = title,
+        Text = titleText,
         Font = Enum.Font.Code,
-        TextSize = 12,
-        TextColor3 = Theme.Title,
+        TextSize = 11,
+        TextColor3 = Theme.White,
         TextXAlignment = Enum.TextXAlignment.Left,
         BackgroundTransparency = 1,
         Position = UDim2.new(0, 8, 0, 0),
@@ -117,40 +156,111 @@ function WinConsole:New(opts)
     })
 
     new("TextLabel", {
-        Text = version,
+        Text = versionText,
         Font = Enum.Font.Code,
-        TextSize = 11,
-        TextColor3 = Theme.Accent,
+        TextSize = 10,
+        TextColor3 = Theme.Red,
         TextXAlignment = Enum.TextXAlignment.Right,
         BackgroundTransparency = 1,
-        Position = UDim2.new(0.6, 0, 0, 0),
-        Size = UDim2.new(0.4, -56, 1, 0),
+        Position = UDim2.new(0.55, 0, 0, 0),
+        Size = UDim2.new(0.45, -44, 1, 0),
         Parent = titleBar,
     })
 
     local minBtn = new("TextButton", {
         Text = "−",
         Font = Enum.Font.Code,
-        TextSize = 14,
-        TextColor3 = Theme.TextDim,
+        TextSize = 13,
+        TextColor3 = Theme.White,
         BackgroundTransparency = 1,
-        Size = UDim2.fromOffset(20, 24),
-        Position = UDim2.new(1, -44, 0, 0),
-        Parent = titleBar,
+        Size = UDim2.fromOffset(18, 22),
+        Position = UDim2.new(1, -40, 0, 0),
         AutoButtonColor = false,
+        Parent = titleBar,
     })
-    local closeBtn = new("TextButton", {
+    local plusBtn = new("TextButton", {
         Text = "+",
         Font = Enum.Font.Code,
-        TextSize = 14,
-        TextColor3 = Theme.TextDim,
+        TextSize = 13,
+        TextColor3 = Theme.White,
         BackgroundTransparency = 1,
-        Size = UDim2.fromOffset(20, 24),
-        Position = UDim2.new(1, -22, 0, 0),
-        Parent = titleBar,
+        Size = UDim2.fromOffset(18, 22),
+        Position = UDim2.new(1, -18, 0, 0),
         AutoButtonColor = false,
+        Parent = titleBar,
     })
-    closeBtn.MouseButton1Click:Connect(function() root.Visible = false end)
+
+    local minimized = false
+    local function toggleMin()
+        minimized = not minimized
+        logFrame.Visible = not minimized
+        inputBar.Visible = not minimized
+        root.Size = minimized and UDim2.fromOffset(root.AbsoluteSize.X, 22) or (opts.Size or UDim2.fromOffset(540, 240))
+    end
+    minBtn.MouseButton1Click:Connect(toggleMin)
+
+    local function hideAll()
+        root.Visible = false
+        topPanel.Visible = false
+    end
+    plusBtn.MouseButton1Click:Connect(hideAll)
+    closeTop.MouseButton1Click:Connect(hideAll)
+
+    -- Log area
+    local logFrame = new("ScrollingFrame", {
+        Name = "Logs",
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        Size = UDim2.new(1, 0, 1, -46),
+        Position = UDim2.new(0, 0, 0, 22),
+        CanvasSize = UDim2.new(0, 0, 0, 0),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        ScrollBarThickness = 2,
+        ScrollBarImageColor3 = Color3.fromRGB(70, 22, 28),
+        Parent = root,
+    })
+    new("UIPadding", {
+        PaddingTop = UDim.new(0, 6),
+        PaddingBottom = UDim.new(0, 4),
+        PaddingLeft = UDim.new(0, 10),
+        PaddingRight = UDim.new(0, 8),
+        Parent = logFrame,
+    })
+    new("UIListLayout", {
+        Padding = UDim.new(0, 1),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+        Parent = logFrame,
+    })
+    self.LogFrame = logFrame
+
+    -- Footer / input bar
+    local inputBar = new("Frame", {
+        Name = "InputBar",
+        BackgroundColor3 = Theme.FooterBg,
+        BackgroundTransparency = 0.05,
+        BorderSizePixel = 0,
+        Size = UDim2.new(1, 0, 0, 24),
+        Position = UDim2.new(0, 0, 1, -24),
+        Parent = root,
+    })
+    new("UIStroke", { Color = Theme.Border, Thickness = 1, Parent = inputBar })
+
+    local input = new("TextBox", {
+        Name = "Input",
+        PlaceholderText = "type a command... (>help)",
+        PlaceholderColor3 = Theme.TextDim,
+        Text = "",
+        Font = Enum.Font.Code,
+        TextSize = 11,
+        TextColor3 = Theme.Text,
+        BackgroundTransparency = 1,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ClearTextOnFocus = false,
+        Size = UDim2.new(1, -16, 1, 0),
+        Position = UDim2.new(0, 8, 0, 0),
+        Parent = inputBar,
+    })
+    self.Input = input
 
     -- Dragging
     local dragging, dragStart, startPos
@@ -164,70 +274,14 @@ function WinConsole:New(opts)
             end)
         end
     end)
-    Services.UserInputService.InputChanged:Connect(function(i)
+    UIS.InputChanged:Connect(function(i)
         if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
             local d = i.Position - dragStart
             root.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
         end
     end)
 
-    -- Log area
-    local logFrame = new("ScrollingFrame", {
-        Name = "Logs",
-        BackgroundTransparency = 1,
-        Size = UDim2.new(1, 0, 1, -54),
-        Position = UDim2.new(0, 0, 0, 24),
-        CanvasSize = UDim2.new(0, 0, 0, 0),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        ScrollBarThickness = 4,
-        ScrollBarImageColor3 = Theme.Scroll,
-        BorderSizePixel = 0,
-        Parent = root,
-    })
-    new("UIPadding", {
-        PaddingTop = UDim.new(0, 6),
-        PaddingBottom = UDim.new(0, 6),
-        PaddingLeft = UDim.new(0, 10),
-        PaddingRight = UDim.new(0, 10),
-        Parent = logFrame,
-    })
-    local layout = new("UIListLayout", {
-        Padding = UDim.new(0, 2),
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Parent = logFrame,
-    })
-    self.LogFrame = logFrame
-    self.LogLayout = layout
-
-    -- Input bar
-    local inputBar = new("Frame", {
-        Name = "InputBar",
-        BackgroundColor3 = Theme.InputBg,
-        BackgroundTransparency = 0.05,
-        Size = UDim2.new(1, 0, 0, 30),
-        Position = UDim2.new(0, 0, 1, -30),
-        Parent = root,
-    })
-    stroke(inputBar, Theme.Border, 1)
-
-    local input = new("TextBox", {
-        Name = "Input",
-        PlaceholderText = "type a command... (>help)",
-        PlaceholderColor3 = Theme.TextDim,
-        Text = "",
-        Font = Enum.Font.Code,
-        TextSize = 12,
-        TextColor3 = Theme.Text,
-        BackgroundTransparency = 1,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        ClearTextOnFocus = false,
-        Size = UDim2.new(1, -16, 1, 0),
-        Position = UDim2.new(0, 8, 0, 0),
-        Parent = inputBar,
-    })
-    self.Input = input
-
-    -- Command execution
+    -- Execute on Enter
     input.FocusLost:Connect(function(enter)
         if not enter then return end
         local text = input.Text
@@ -235,11 +289,12 @@ function WinConsole:New(opts)
         if text == "" then return end
         table.insert(self.History, text)
         self.HistoryIndex = #self.History
-        self:Log("> " .. text, Theme.Accent)
+        self:Echo("> " .. text)
         self:Execute(text)
     end)
 
-    Services.UserInputService.InputBegan:Connect(function(i, gp)
+    -- History / toggle key
+    UIS.InputBegan:Connect(function(i, gp)
         if gp then return end
         if i.KeyCode == Enum.KeyCode.Up then
             if #self.History == 0 then return end
@@ -251,17 +306,18 @@ function WinConsole:New(opts)
             input.Text = self.History[self.HistoryIndex] or ""
         elseif i.KeyCode == Enum.KeyCode.Backquote then
             root.Visible = not root.Visible
+            topPanel.Visible = root.Visible and opts.ShowTopPanel ~= false
         end
     end)
 
-    self:RegisterCommand("help", "List all commands", function()
+    self:RegisterCommand("help", "List all commands", function(_, c)
         local names = {}
-        for name, cmd in pairs(self.Commands) do
+        for name, cmd in pairs(c.Commands) do
             table.insert(names, name .. " - " .. cmd.Description)
         end
         table.sort(names)
         for _, line in ipairs(names) do
-            self:Log(line, Theme.TextDim)
+            c:Log(line, c.Theme.TextDim)
         end
     end)
 
@@ -272,11 +328,11 @@ end
 -- API
 -- ============================================================
 
-function WinConsole:Log(text, color)
-    local entry = new("TextLabel", {
+function Winvhv:Log(text, color)
+    local lbl = new("TextLabel", {
         Text = text,
         Font = Enum.Font.Code,
-        TextSize = 12,
+        TextSize = 11,
         TextColor3 = color or Theme.Text,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextWrapped = true,
@@ -285,30 +341,36 @@ function WinConsole:Log(text, color)
         AutomaticSize = Enum.AutomaticSize.Y,
         Parent = self.LogFrame,
     })
-    table.insert(self.Logs, entry)
+    table.insert(self.Logs, lbl)
     if #self.Logs > self.MaxLogs then
         local old = table.remove(self.Logs, 1)
         if old then old:Destroy() end
     end
     task.defer(function()
-        self.LogFrame.CanvasPosition = Vector2.new(0, self.LogFrame.AbsoluteCanvasSize.Y)
+        if self.LogFrame then
+            self.LogFrame.CanvasPosition = Vector2.new(0, self.LogFrame.AbsoluteCanvasSize.Y)
+        end
     end)
-    return entry
+    return lbl
 end
 
-function WinConsole:Success(text)
-    return self:Log("> " .. text, Theme.Green)
+function Winvhv:Echo(text)
+    return self:Log(text, Theme.Red)
 end
 
-function WinConsole:Error(text)
-    return self:Log("! " .. text, Theme.Accent)
+function Winvhv:Success(text)
+    return self:Log("> " .. text, Theme.TextDim)
 end
 
-function WinConsole:RegisterCommand(name, description, callback)
+function Winvhv:Error(text)
+    return self:Log("! " .. text, Theme.Red)
+end
+
+function Winvhv:RegisterCommand(name, description, callback)
     self.Commands[name:lower()] = { Description = description, Callback = callback }
 end
 
-function WinConsole:Execute(text)
+function Winvhv:Execute(text)
     local args = {}
     for word in text:gmatch("%S+") do
         table.insert(args, word)
@@ -318,7 +380,7 @@ function WinConsole:Execute(text)
     table.remove(args, 1)
     local cmd = self.Commands[cmdName]
     if cmd then
-        local ok, err = pcall(cmd.Callback, table.unpack(args), self)
+        local ok, err = pcall(cmd.Callback, args, self)
         if not ok then
             self:Error("Command error: " .. tostring(err))
         end
@@ -327,4 +389,4 @@ function WinConsole:Execute(text)
     end
 end
 
-return WinConsole
+return Winvhv
