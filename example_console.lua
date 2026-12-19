@@ -1,5 +1,5 @@
 -- example_console.lua
-local LIB_URL = "https://raw.githubusercontent.com/Argonwin/library.lua/main/console.lua"
+local LIB_URL = "https://raw.githubusercontent.com/Argonwin/library.lua/refs/heads/main/console.lua"
 local WinConsole = loadstring(game:HttpGet(LIB_URL))()
 
 local console = WinConsole:New({
