@@ -1,947 +1,991 @@
---[[
-    LockinSense UI Library (loadstring-ready)
-    Modes: "console" | "linoria" | "both"
-    Runtime switch: ui:SetMode("console" | "linoria" | "both")
-    Roblox native instances, no ImGui.
-]]
+-- lockinsense UI Library
+-- Preserves the exact Winhvh / Console +++ layout + persistent sliding "Console" pill,
+-- with 12 themes and switchable "console" / "linoria" UI modes.
 
-local LockinSense = {}
-LockinSense.__index = LockinSense
-
-local UIS = game:GetService("UserInputService")
-local TweenService = game:GetService("TweenService")
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local CoreGui = game:GetService("CoreGui")
 
--- ============================================================
--- THEMES (12)
--- ============================================================
+local LocalPlayer = Players.LocalPlayer
+local DefaultUser = LocalPlayer and LocalPlayer.Name or "worldwarrior10"
 
-local Themes = {
-	agent = {
-		Bg = Color3.fromRGB(18, 6, 10),
-		BgTrans = 0.04,
-		TitleBg = Color3.fromRGB(24, 8, 12),
-		FooterBg = Color3.fromRGB(26, 9, 13),
-		Text = Color3.fromRGB(215, 205, 208),
-		TextDim = Color3.fromRGB(140, 125, 130),
-		Red = Color3.fromRGB(220, 45, 65),
-		RedBright = Color3.fromRGB(255, 70, 90),
-		White = Color3.fromRGB(245, 245, 248),
-		PanelBg = Color3.fromRGB(28, 8, 12),
-		PanelBtn = Color3.fromRGB(45, 14, 20),
-		Border = Color3.fromRGB(48, 16, 22),
-		GradA = Color3.fromRGB(14, 6, 9),
-		GradB = Color3.fromRGB(52, 14, 22),
-	},
-	obsidian = {
-		Bg = Color3.fromRGB(17, 17, 20),
-		BgTrans = 0.04,
-		TitleBg = Color3.fromRGB(22, 22, 26),
-		FooterBg = Color3.fromRGB(24, 24, 28),
-		Text = Color3.fromRGB(222, 222, 228),
-		TextDim = Color3.fromRGB(145, 145, 158),
-		Red = Color3.fromRGB(125, 148, 238),
-		RedBright = Color3.fromRGB(165, 185, 255),
-		White = Color3.fromRGB(245, 245, 250),
-		PanelBg = Color3.fromRGB(24, 24, 29),
-		PanelBtn = Color3.fromRGB(38, 40, 52),
-		Border = Color3.fromRGB(52, 52, 62),
-		GradA = Color3.fromRGB(15, 15, 18),
-		GradB = Color3.fromRGB(32, 36, 54),
-	},
-	linoria = {
-		Bg = Color3.fromRGB(19, 19, 19),
-		BgTrans = 0.04,
-		TitleBg = Color3.fromRGB(24, 24, 24),
-		FooterBg = Color3.fromRGB(26, 26, 26),
-		Text = Color3.fromRGB(224, 224, 224),
-		TextDim = Color3.fromRGB(150, 150, 150),
-		Red = Color3.fromRGB(0, 145, 255),
-		RedBright = Color3.fromRGB(64, 175, 255),
-		White = Color3.fromRGB(245, 245, 245),
-		PanelBg = Color3.fromRGB(26, 26, 26),
-		PanelBtn = Color3.fromRGB(40, 40, 40),
-		Border = Color3.fromRGB(52, 52, 52),
-		GradA = Color3.fromRGB(16, 16, 16),
-		GradB = Color3.fromRGB(28, 36, 48),
-	},
-	emerald = {
-		Bg = Color3.fromRGB(12, 18, 15),
-		BgTrans = 0.04,
-		TitleBg = Color3.fromRGB(16, 24, 20),
-		FooterBg = Color3.fromRGB(18, 26, 22),
-		Text = Color3.fromRGB(214, 228, 220),
-		TextDim = Color3.fromRGB(128, 152, 138),
-		Red = Color3.fromRGB(52, 196, 126),
-		RedBright = Color3.fromRGB(96, 232, 164),
-		White = Color3.fromRGB(240, 248, 244),
-		PanelBg = Color3.fromRGB(16, 26, 21),
-		PanelBtn = Color3.fromRGB(26, 44, 35),
-		Border = Color3.fromRGB(38, 62, 50),
-		GradA = Color3.fromRGB(10, 15, 13),
-		GradB = Color3.fromRGB(20, 44, 33),
-	},
-	amethyst = {
-		Bg = Color3.fromRGB(17, 13, 22),
-		BgTrans = 0.04,
-		TitleBg = Color3.fromRGB(23, 18, 30),
-		FooterBg = Color3.fromRGB(25, 20, 33),
-		Text = Color3.fromRGB(224, 218, 234),
-		TextDim = Color3.fromRGB(148, 136, 164),
-		Red = Color3.fromRGB(168, 102, 242),
-		RedBright = Color3.fromRGB(202, 148, 255),
-		White = Color3.fromRGB(246, 242, 252),
-		PanelBg = Color3.fromRGB(25, 19, 33),
-		PanelBtn = Color3.fromRGB(42, 30, 56),
-		Border = Color3.fromRGB(58, 44, 74),
-		GradA = Color3.fromRGB(14, 11, 19),
-		GradB = Color3.fromRGB(40, 24, 58),
-	},
-	amber = {
-		Bg = Color3.fromRGB(20, 16, 11),
-		BgTrans = 0.04,
-		TitleBg = Color3.fromRGB(26, 21, 14),
-		FooterBg = Color3.fromRGB(28, 23, 16),
-		Text = Color3.fromRGB(232, 224, 210),
-		TextDim = Color3.fromRGB(158, 144, 124),
-		Red = Color3.fromRGB(228, 158, 48),
-		RedBright = Color3.fromRGB(255, 192, 92),
-		White = Color3.fromRGB(250, 246, 238),
-		PanelBg = Color3.fromRGB(28, 22, 15),
-		PanelBtn = Color3.fromRGB(48, 37, 24),
-		Border = Color3.fromRGB(64, 50, 34),
-		GradA = Color3.fromRGB(16, 13, 9),
-		GradB = Color3.fromRGB(46, 33, 16),
-	},
-	nord = {
-		Bg = Color3.fromRGB(21, 25, 32),
-		BgTrans = 0.04,
-		TitleBg = Color3.fromRGB(27, 32, 41),
-		FooterBg = Color3.fromRGB(29, 35, 45),
-		Text = Color3.fromRGB(222, 228, 236),
-		TextDim = Color3.fromRGB(152, 164, 182),
-		Red = Color3.fromRGB(136, 192, 208),
-		RedBright = Color3.fromRGB(174, 220, 234),
-		White = Color3.fromRGB(242, 246, 250),
-		PanelBg = Color3.fromRGB(28, 34, 44),
-		PanelBtn = Color3.fromRGB(42, 52, 68),
-		Border = Color3.fromRGB(58, 70, 88),
-		GradA = Color3.fromRGB(18, 22, 28),
-		GradB = Color3.fromRGB(36, 48, 62),
-	},
-	rose = {
-		Bg = Color3.fromRGB(21, 13, 17),
-		BgTrans = 0.04,
-		TitleBg = Color3.fromRGB(28, 17, 22),
-		FooterBg = Color3.fromRGB(30, 19, 25),
-		Text = Color3.fromRGB(232, 220, 226),
-		TextDim = Color3.fromRGB(158, 134, 146),
-		Red = Color3.fromRGB(228, 96, 142),
-		RedBright = Color3.fromRGB(255, 140, 180),
-		White = Color3.fromRGB(250, 242, 246),
-		PanelBg = Color3.fromRGB(30, 18, 24),
-		PanelBtn = Color3.fromRGB(50, 28, 39),
-		Border = Color3.fromRGB(68, 42, 56),
-		GradA = Color3.fromRGB(17, 11, 14),
-		GradB = Color3.fromRGB(50, 22, 36),
-	},
-	cyber = {
-		Bg = Color3.fromRGB(12, 17, 22),
-		BgTrans = 0.04,
-		TitleBg = Color3.fromRGB(16, 23, 30),
-		FooterBg = Color3.fromRGB(18, 25, 32),
-		Text = Color3.fromRGB(216, 232, 238),
-		TextDim = Color3.fromRGB(128, 152, 162),
-		Red = Color3.fromRGB(44, 214, 226),
-		RedBright = Color3.fromRGB(102, 238, 248),
-		White = Color3.fromRGB(242, 250, 252),
-		PanelBg = Color3.fromRGB(16, 25, 33),
-		PanelBtn = Color3.fromRGB(24, 42, 54),
-		Border = Color3.fromRGB(38, 62, 76),
-		GradA = Color3.fromRGB(10, 14, 19),
-		GradB = Color3.fromRGB(16, 44, 52),
-	},
-	monochrome = {
-		Bg = Color3.fromRGB(17, 17, 17),
-		BgTrans = 0.04,
-		TitleBg = Color3.fromRGB(23, 23, 23),
-		FooterBg = Color3.fromRGB(25, 25, 25),
-		Text = Color3.fromRGB(224, 224, 224),
-		TextDim = Color3.fromRGB(148, 148, 148),
-		Red = Color3.fromRGB(214, 214, 214),
-		RedBright = Color3.fromRGB(250, 250, 250),
-		White = Color3.fromRGB(248, 248, 248),
-		PanelBg = Color3.fromRGB(25, 25, 25),
-		PanelBtn = Color3.fromRGB(42, 42, 42),
-		Border = Color3.fromRGB(60, 60, 60),
-		GradA = Color3.fromRGB(14, 14, 14),
-		GradB = Color3.fromRGB(36, 36, 36),
-	},
-	matcha = {
-		Bg = Color3.fromRGB(18, 20, 15),
-		BgTrans = 0.04,
-		TitleBg = Color3.fromRGB(23, 26, 19),
-		FooterBg = Color3.fromRGB(25, 28, 21),
-		Text = Color3.fromRGB(226, 232, 218),
-		TextDim = Color3.fromRGB(146, 156, 134),
-		Red = Color3.fromRGB(148, 194, 104),
-		RedBright = Color3.fromRGB(186, 226, 144),
-		White = Color3.fromRGB(246, 250, 242),
-		PanelBg = Color3.fromRGB(25, 29, 21),
-		PanelBtn = Color3.fromRGB(40, 48, 33),
-		Border = Color3.fromRGB(56, 66, 46),
-		GradA = Color3.fromRGB(15, 17, 13),
-		GradB = Color3.fromRGB(36, 44, 27),
-	},
-	bloodmoon = {
-		Bg = Color3.fromRGB(15, 8, 10),
-		BgTrans = 0.04,
-		TitleBg = Color3.fromRGB(22, 10, 13),
-		FooterBg = Color3.fromRGB(24, 11, 14),
-		Text = Color3.fromRGB(228, 212, 215),
-		TextDim = Color3.fromRGB(152, 124, 129),
-		Red = Color3.fromRGB(218, 38, 62),
-		RedBright = Color3.fromRGB(255, 76, 100),
-		White = Color3.fromRGB(248, 240, 242),
-		PanelBg = Color3.fromRGB(26, 11, 15),
-		PanelBtn = Color3.fromRGB(48, 17, 24),
-		Border = Color3.fromRGB(70, 28, 36),
-		GradA = Color3.fromRGB(12, 6, 8),
-		GradB = Color3.fromRGB(56, 12, 20),
+local lockinsense = {
+	Version = "3.0",
+	CurrentMode = "console",
+	CurrentTheme = "agent",
+	Themes = {
+		agent = {
+			BgDark      = Color3.fromRGB(16, 10, 10),
+			BgMid       = Color3.fromRGB(26, 14, 14),
+			Header      = Color3.fromRGB(20, 12, 12),
+			Border      = Color3.fromRGB(58, 34, 34),
+			Accent      = Color3.fromRGB(185, 55, 55),
+			TextMain    = Color3.fromRGB(232, 228, 228),
+			TextDim     = Color3.fromRGB(145, 132, 132),
+			TextMuted   = Color3.fromRGB(105, 95, 95),
+			ButtonBg    = Color3.fromRGB(28, 18, 18),
+			ButtonHover = Color3.fromRGB(45, 28, 28),
+			GradA       = Color3.fromRGB(14, 10, 10),
+			GradB       = Color3.fromRGB(48, 16, 16),
+		},
+		obsidian = {
+			BgDark      = Color3.fromRGB(16, 16, 19),
+			BgMid       = Color3.fromRGB(24, 24, 28),
+			Header      = Color3.fromRGB(20, 20, 24),
+			Border      = Color3.fromRGB(48, 48, 56),
+			Accent      = Color3.fromRGB(120, 142, 225),
+			TextMain    = Color3.fromRGB(230, 230, 234),
+			TextDim     = Color3.fromRGB(144, 144, 154),
+			TextMuted   = Color3.fromRGB(102, 102, 112),
+			ButtonBg    = Color3.fromRGB(26, 26, 31),
+			ButtonHover = Color3.fromRGB(38, 38, 46),
+			GradA       = Color3.fromRGB(14, 14, 17),
+			GradB       = Color3.fromRGB(30, 34, 48),
+		},
+		linoria = {
+			BgDark      = Color3.fromRGB(17, 17, 18),
+			BgMid       = Color3.fromRGB(25, 25, 27),
+			Header      = Color3.fromRGB(21, 21, 23),
+			Border      = Color3.fromRGB(46, 46, 50),
+			Accent      = Color3.fromRGB(68, 148, 220),
+			TextMain    = Color3.fromRGB(232, 232, 235),
+			TextDim     = Color3.fromRGB(146, 146, 152),
+			TextMuted   = Color3.fromRGB(104, 104, 110),
+			ButtonBg    = Color3.fromRGB(28, 28, 31),
+			ButtonHover = Color3.fromRGB(40, 40, 45),
+			GradA       = Color3.fromRGB(15, 15, 16),
+			GradB       = Color3.fromRGB(26, 36, 48),
+		},
+		emerald = {
+			BgDark      = Color3.fromRGB(12, 17, 15),
+			BgMid       = Color3.fromRGB(19, 26, 22),
+			Header      = Color3.fromRGB(15, 21, 18),
+			Border      = Color3.fromRGB(38, 58, 48),
+			Accent      = Color3.fromRGB(58, 182, 120),
+			TextMain    = Color3.fromRGB(226, 234, 230),
+			TextDim     = Color3.fromRGB(134, 152, 142),
+			TextMuted   = Color3.fromRGB(92, 108, 100),
+			ButtonBg    = Color3.fromRGB(21, 30, 26),
+			ButtonHover = Color3.fromRGB(32, 46, 39),
+			GradA       = Color3.fromRGB(11, 15, 13),
+			GradB       = Color3.fromRGB(20, 42, 32),
+		},
+		amethyst = {
+			BgDark      = Color3.fromRGB(16, 13, 21),
+			BgMid       = Color3.fromRGB(24, 19, 30),
+			Header      = Color3.fromRGB(20, 16, 26),
+			Border      = Color3.fromRGB(54, 42, 68),
+			Accent      = Color3.fromRGB(158, 104, 226),
+			TextMain    = Color3.fromRGB(232, 226, 238),
+			TextDim     = Color3.fromRGB(148, 138, 162),
+			TextMuted   = Color3.fromRGB(106, 96, 118),
+			ButtonBg    = Color3.fromRGB(27, 22, 35),
+			ButtonHover = Color3.fromRGB(40, 32, 52),
+			GradA       = Color3.fromRGB(14, 12, 19),
+			GradB       = Color3.fromRGB(36, 24, 52),
+		},
+		amber = {
+			BgDark      = Color3.fromRGB(19, 15, 11),
+			BgMid       = Color3.fromRGB(28, 22, 16),
+			Header      = Color3.fromRGB(23, 18, 13),
+			Border      = Color3.fromRGB(60, 48, 34),
+			Accent      = Color3.fromRGB(216, 152, 54),
+			TextMain    = Color3.fromRGB(236, 230, 220),
+			TextDim     = Color3.fromRGB(158, 146, 128),
+			TextMuted   = Color3.fromRGB(112, 102, 88),
+			ButtonBg    = Color3.fromRGB(30, 24, 18),
+			ButtonHover = Color3.fromRGB(44, 35, 26),
+			GradA       = Color3.fromRGB(16, 13, 10),
+			GradB       = Color3.fromRGB(44, 32, 18),
+		},
+		nord = {
+			BgDark      = Color3.fromRGB(19, 23, 29),
+			BgMid       = Color3.fromRGB(27, 32, 40),
+			Header      = Color3.fromRGB(23, 28, 35),
+			Border      = Color3.fromRGB(52, 62, 76),
+			Accent      = Color3.fromRGB(128, 180, 196),
+			TextMain    = Color3.fromRGB(228, 232, 238),
+			TextDim     = Color3.fromRGB(152, 162, 178),
+			TextMuted   = Color3.fromRGB(108, 118, 134),
+			ButtonBg    = Color3.fromRGB(29, 35, 44),
+			ButtonHover = Color3.fromRGB(41, 49, 62),
+			GradA       = Color3.fromRGB(17, 20, 26),
+			GradB       = Color3.fromRGB(34, 44, 56),
+		},
+		rose = {
+			BgDark      = Color3.fromRGB(19, 13, 16),
+			BgMid       = Color3.fromRGB(28, 19, 24),
+			Header      = Color3.fromRGB(24, 16, 20),
+			Border      = Color3.fromRGB(62, 40, 51),
+			Accent      = Color3.fromRGB(214, 98, 136),
+			TextMain    = Color3.fromRGB(236, 226, 231),
+			TextDim     = Color3.fromRGB(158, 136, 146),
+			TextMuted   = Color3.fromRGB(112, 94, 104),
+			ButtonBg    = Color3.fromRGB(31, 21, 26),
+			ButtonHover = Color3.fromRGB(45, 31, 38),
+			GradA       = Color3.fromRGB(17, 12, 14),
+			GradB       = Color3.fromRGB(46, 22, 34),
+		},
+		cyber = {
+			BgDark      = Color3.fromRGB(12, 16, 20),
+			BgMid       = Color3.fromRGB(18, 24, 30),
+			Header      = Color3.fromRGB(15, 20, 25),
+			Border      = Color3.fromRGB(38, 58, 68),
+			Accent      = Color3.fromRGB(52, 198, 210),
+			TextMain    = Color3.fromRGB(226, 236, 238),
+			TextDim     = Color3.fromRGB(132, 152, 158),
+			TextMuted   = Color3.fromRGB(90, 108, 114),
+			ButtonBg    = Color3.fromRGB(20, 27, 34),
+			ButtonHover = Color3.fromRGB(30, 40, 49),
+			GradA       = Color3.fromRGB(11, 14, 18),
+			GradB       = Color3.fromRGB(18, 40, 48),
+		},
+		monochrome = {
+			BgDark      = Color3.fromRGB(16, 16, 16),
+			BgMid       = Color3.fromRGB(24, 24, 24),
+			Header      = Color3.fromRGB(20, 20, 20),
+			Border      = Color3.fromRGB(54, 54, 54),
+			Accent      = Color3.fromRGB(205, 205, 205),
+			TextMain    = Color3.fromRGB(234, 234, 234),
+			TextDim     = Color3.fromRGB(150, 150, 150),
+			TextMuted   = Color3.fromRGB(104, 104, 104),
+			ButtonBg    = Color3.fromRGB(27, 27, 27),
+			ButtonHover = Color3.fromRGB(40, 40, 40),
+			GradA       = Color3.fromRGB(14, 14, 14),
+			GradB       = Color3.fromRGB(34, 34, 34),
+		},
+		matcha = {
+			BgDark      = Color3.fromRGB(17, 19, 14),
+			BgMid       = Color3.fromRGB(25, 28, 21),
+			Header      = Color3.fromRGB(21, 23, 17),
+			Border      = Color3.fromRGB(52, 60, 44),
+			Accent      = Color3.fromRGB(144, 184, 104),
+			TextMain    = Color3.fromRGB(230, 234, 224),
+			TextDim     = Color3.fromRGB(148, 158, 136),
+			TextMuted   = Color3.fromRGB(104, 112, 96),
+			ButtonBg    = Color3.fromRGB(28, 32, 24),
+			ButtonHover = Color3.fromRGB(40, 46, 35),
+			GradA       = Color3.fromRGB(15, 17, 13),
+			GradB       = Color3.fromRGB(34, 42, 27),
+		},
+		bloodmoon = {
+			BgDark      = Color3.fromRGB(14, 9, 10),
+			BgMid       = Color3.fromRGB(23, 13, 15),
+			Header      = Color3.fromRGB(18, 11, 12),
+			Border      = Color3.fromRGB(68, 30, 36),
+			Accent      = Color3.fromRGB(212, 46, 66),
+			TextMain    = Color3.fromRGB(236, 224, 226),
+			TextDim     = Color3.fromRGB(154, 128, 132),
+			TextMuted   = Color3.fromRGB(108, 86, 90),
+			ButtonBg    = Color3.fromRGB(26, 15, 18),
+			ButtonHover = Color3.fromRGB(40, 23, 27),
+			GradA       = Color3.fromRGB(12, 8, 9),
+			GradB       = Color3.fromRGB(52, 14, 20),
+		},
 	},
 }
 
-LockinSense.Themes = Themes
-LockinSense.Theme = Themes.agent
-LockinSense.CurrentTheme = "agent"
+local function makeDraggable(frame, dragHandle)
+	dragHandle = dragHandle or frame
+	local dragging, dragInput, dragStart, startPos
 
-local bindings = {}
-
-local function new(class, props)
-	local i = Instance.new(class)
-	for k, v in pairs(props or {}) do
-		if k ~= "Parent" then i[k] = v end
-	end
-	if props and props.Parent then i.Parent = props.Parent end
-	return i
-end
-
-local function bind(inst, prop, key)
-	table.insert(bindings, { inst = inst, prop = prop, key = key })
-	inst[prop] = LockinSense.Theme[key]
-	return inst
-end
-
-local function getGui()
-	local ok, g = pcall(function() return gethui and gethui() or CoreGui end)
-	return ok and g or CoreGui
-end
-
-local Screen = new("ScreenGui", {
-	Name = "LockinSenseUI",
-	ResetOnSpawn = false,
-	IgnoreGuiInset = true,
-	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-	Parent = getGui(),
-})
-LockinSense.Screen = Screen
-
-function LockinSense:GetThemes()
-	local list = {}
-	for k in pairs(Themes) do table.insert(list, k) end
-	table.sort(list)
-	return list
-end
-
-function LockinSense:RegisterTheme(name, tbl)
-	Themes[string.lower(tostring(name))] = tbl
-end
-
-function LockinSense:SetTheme(name)
-	local key = string.lower(tostring(name))
-	local t = Themes[key]
-	if not t then return false end
-	self.Theme = t
-	self.CurrentTheme = key
-	for _, entry in ipairs(bindings) do
-		local inst = entry.inst
-		if inst and inst.Parent then
-			if entry.prop == "GradSequence" and inst:IsA("UIGradient") then
-				inst.Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, t.GradA),
-					ColorSequenceKeypoint.new(1, t.GradB),
-				})
-			else
-				TweenService:Create(inst, TweenInfo.new(0.18), { [entry.prop] = t[entry.key] }):Play()
-			end
-		end
-	end
-	return true
-end
-
-local function makeDraggable(frame, handle)
-	handle = handle or frame
-	local dragging, dragStart, startPos
-	handle.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.MouseButton1 then
+	dragHandle.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = true
-			dragStart = i.Position
+			dragStart = input.Position
 			startPos = frame.Position
-			i.Changed:Connect(function()
-				if i.UserInputState == Enum.UserInputState.End then dragging = false end
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
 			end)
 		end
 	end)
-	UIS.InputChanged:Connect(function(i)
-		if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
-			local d = i.Position - dragStart
-			frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+
+	dragHandle.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if input == dragInput and dragging then
+			local delta = input.Position - dragStart
+			frame.Position = UDim2.new(
+				startPos.X.Scale, startPos.X.Offset + delta.X,
+				startPos.Y.Scale, startPos.Y.Offset + delta.Y
+			)
 		end
 	end)
 end
 
--- ============================================================
--- CONSTRUCTOR
--- ============================================================
+function lockinsense:GetThemes()
+	local names = {}
+	for k in pairs(self.Themes) do
+		table.insert(names, k)
+	end
+	table.sort(names)
+	return names
+end
 
-function LockinSense:New(opts)
+function lockinsense:Init(opts)
 	opts = opts or {}
-	local self = setmetatable({}, LockinSense)
-	self.Mode = string.lower(opts.Mode or "console") -- "console" | "linoria" | "both"
-	self.Logs = {}
-	self.Commands = {}
-	self.History = {}
-	self.HistoryIndex = 0
-	self.MaxLogs = opts.MaxLogs or 200
-	self.Tabs = {}
-	self.Flags = {}
-
-	if opts.Theme and Themes[string.lower(opts.Theme)] then
-		self.CurrentTheme = string.lower(opts.Theme)
-		self.Theme = Themes[self.CurrentTheme]
+	local Username = opts.Username or DefaultUser
+	local GUI_NAME = opts.Name or "LockinSenseUI"
+	local ParentGui = pcall(function() return CoreGui.Name end) and CoreGui or LocalPlayer:WaitForChild("PlayerGui")
+	if ParentGui:FindFirstChild(GUI_NAME) then
+		ParentGui[GUI_NAME]:Destroy()
 	end
 
-	local player = Players.LocalPlayer
-	local username = opts.User or (player and player.Name) or "user"
-	local titleText = (opts.Title or "LockinSense") .. " · " .. username
-	local versionText = opts.Version or "2we [MACRO]"
+	local ScreenGui = Instance.new("ScreenGui")
+	ScreenGui.Name = GUI_NAME
+	ScreenGui.ResetOnSpawn = false
+	ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	ScreenGui.Parent = ParentGui
 
-	-- Persistent top "Console" pill (slides down + fades in after splash, never hides)
-	local pill = new("TextButton", {
-		Name = "ConsolePill",
-		Text = "Console",
-		Font = Enum.Font.Gotham,
-		TextSize = 10,
-		BackgroundTransparency = 1,
-		TextTransparency = 1,
-		BorderSizePixel = 0,
-		Size = UDim2.fromOffset(76, 18),
-		Position = UDim2.new(0.5, 0, 0, -24),
-		AnchorPoint = Vector2.new(0.5, 0),
-		AutoButtonColor = false,
-		Visible = false,
-		ZIndex = 20,
-		Parent = Screen,
-	})
-	bind(pill, "BackgroundColor3", "PanelBg")
-	bind(pill, "TextColor3", "White")
-	local pillStroke = bind(new("UIStroke", { Thickness = 1, Transparency = 1, Parent = pill }), "Color", "Border")
-	new("UICorner", { CornerRadius = UDim.new(0, 3), Parent = pill })
-	self.Pill = pill
+	local themeName = string.lower(opts.Theme or "agent")
+	local Colors = self.Themes[themeName] or self.Themes.agent
+	self.CurrentTheme = self.Themes[themeName] and themeName or "agent"
+	self.CurrentMode = string.lower(opts.Mode or "console")
 
-	local function revealPill()
-		pill.Visible = true
-		pill.Position = UDim2.new(0.5, 0, 0, -24)
-		pill.BackgroundTransparency = 1
-		pill.TextTransparency = 1
-		pillStroke.Transparency = 1
+	local bindings = {}
+	local function bind(inst, prop, key)
+		table.insert(bindings, { inst = inst, prop = prop, key = key })
+		inst[prop] = Colors[key]
+		return inst
+	end
 
-		local info = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-		TweenService:Create(pill, info, {
+	-- =========================================================
+	-- 0. PERSISTENT TOP "Console" PILL (pops out after loader)
+	-- =========================================================
+	local ConsolePill = Instance.new("TextButton")
+	ConsolePill.Name = "ConsolePill"
+	ConsolePill.Size = UDim2.fromOffset(74, 18)
+	ConsolePill.Position = UDim2.new(0.5, 0, 0, -24)
+	ConsolePill.AnchorPoint = Vector2.new(0.5, 0)
+	ConsolePill.BackgroundTransparency = 1
+	ConsolePill.TextTransparency = 1
+	ConsolePill.BorderSizePixel = 0
+	ConsolePill.Text = "Console"
+	ConsolePill.Font = Enum.Font.Gotham
+	ConsolePill.TextSize = 10
+	ConsolePill.Visible = false
+	ConsolePill.ZIndex = 20
+	ConsolePill.Parent = ScreenGui
+	bind(ConsolePill, "BackgroundColor3", "BgDark")
+	bind(ConsolePill, "TextColor3", "TextMain")
+
+	local PillStroke = Instance.new("UIStroke")
+	PillStroke.Thickness = 1
+	PillStroke.Transparency = 1
+	PillStroke.Parent = ConsolePill
+	bind(PillStroke, "Color", "Border")
+
+	local PillCorner = Instance.new("UICorner")
+	PillCorner.CornerRadius = UDim.new(0, 3)
+	PillCorner.Parent = ConsolePill
+
+	local function popConsolePill()
+		ConsolePill.Visible = true
+		ConsolePill.Position = UDim2.new(0.5, 0, 0, -24)
+		ConsolePill.BackgroundTransparency = 1
+		ConsolePill.TextTransparency = 1
+		PillStroke.Transparency = 1
+
+		local tweenInfo = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		TweenService:Create(ConsolePill, tweenInfo, {
 			Position = UDim2.new(0.5, 0, 0, 6),
-			BackgroundTransparency = 0.05,
+			BackgroundTransparency = 0.08,
 			TextTransparency = 0,
 		}):Play()
-		TweenService:Create(pillStroke, info, { Transparency = 0 }):Play()
+		TweenService:Create(PillStroke, tweenInfo, { Transparency = 0 }):Play()
 	end
 
-	-- Top control panel (Close / compile / select)
-	local topPanel = new("Frame", {
-		Name = "TopPanel",
-		BackgroundTransparency = 0.05,
-		BorderSizePixel = 0,
-		Size = UDim2.fromOffset(150, 54),
-		Position = UDim2.new(0.5, 0, 0, 28),
-		AnchorPoint = Vector2.new(0.5, 0),
-		Parent = Screen,
-		Visible = false,
+	-- =========================================================
+	-- 1. LOADING SPLASH ("Console +++")
+	-- =========================================================
+	local LoaderFrame = Instance.new("Frame")
+	LoaderFrame.Name = "LoaderFrame"
+	LoaderFrame.Size = UDim2.fromOffset(310, 175)
+	LoaderFrame.Position = UDim2.fromScale(0.5, 0.5)
+	LoaderFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	LoaderFrame.BorderSizePixel = 0
+	LoaderFrame.Parent = ScreenGui
+	bind(LoaderFrame, "BackgroundColor3", "BgDark")
+
+	local LoaderStroke = Instance.new("UIStroke")
+	LoaderStroke.Thickness = 1
+	LoaderStroke.Parent = LoaderFrame
+	bind(LoaderStroke, "Color", "Border")
+
+	local LoaderGradient = Instance.new("UIGradient")
+	LoaderGradient.Rotation = 35
+	LoaderGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Colors.GradA),
+		ColorSequenceKeypoint.new(1, Colors.GradB),
 	})
-	bind(topPanel, "BackgroundColor3", "PanelBg")
-	bind(new("UIStroke", { Thickness = 1, Parent = topPanel }), "Color", "Border")
-	self.TopPanel = topPanel
+	LoaderGradient.Parent = LoaderFrame
 
-	local closeTop = new("TextButton", {
-		Text = "Close",
-		Font = Enum.Font.Gotham,
-		TextSize = 11,
-		BackgroundTransparency = 0.1,
-		BorderSizePixel = 0,
-		Size = UDim2.new(1, -8, 0, 16),
-		Position = UDim2.new(0, 4, 0, 3),
-		AutoButtonColor = false,
-		Parent = topPanel,
-	})
-	bind(closeTop, "BackgroundColor3", "PanelBtn")
-	bind(closeTop, "TextColor3", "White")
+	local LoaderTitle = Instance.new("TextLabel")
+	LoaderTitle.Size = UDim2.new(1, -36, 0, 28)
+	LoaderTitle.Position = UDim2.fromOffset(22, 26)
+	LoaderTitle.BackgroundTransparency = 1
+	LoaderTitle.Text = "Console +++"
+	LoaderTitle.Font = Enum.Font.GothamBold
+	LoaderTitle.TextSize = 18
+	LoaderTitle.TextXAlignment = Enum.TextXAlignment.Left
+	LoaderTitle.Parent = LoaderFrame
+	bind(LoaderTitle, "TextColor3", "TextMain")
 
-	local compileBtn = new("TextButton", {
-		Text = "compile",
-		Font = Enum.Font.Gotham,
-		TextSize = 10,
-		BackgroundTransparency = 1,
-		Size = UDim2.new(0.5, -4, 0, 22),
-		Position = UDim2.new(0, 4, 0, 24),
-		AutoButtonColor = false,
-		Parent = topPanel,
-	})
-	bind(compileBtn, "TextColor3", "Text")
+	local LoaderSubtitle = Instance.new("TextLabel")
+	LoaderSubtitle.Size = UDim2.new(1, -36, 0, 16)
+	LoaderSubtitle.Position = UDim2.fromOffset(22, 52)
+	LoaderSubtitle.BackgroundTransparency = 1
+	LoaderSubtitle.Text = opts.Subtitle or "Winhvh universal console"
+	LoaderSubtitle.Font = Enum.Font.Gotham
+	LoaderSubtitle.TextSize = 10
+	LoaderSubtitle.TextXAlignment = Enum.TextXAlignment.Left
+	LoaderSubtitle.Parent = LoaderFrame
+	bind(LoaderSubtitle, "TextColor3", "TextDim")
 
-	local selectBtn = new("TextButton", {
-		Text = "select",
-		Font = Enum.Font.Gotham,
-		TextSize = 10,
-		BackgroundTransparency = 1,
-		Size = UDim2.new(0.5, -4, 0, 22),
-		Position = UDim2.new(0.5, 0, 0, 24),
-		AutoButtonColor = false,
-		Parent = topPanel,
-	})
-	bind(selectBtn, "TextColor3", "Text")
+	local StatusLabel = Instance.new("TextLabel")
+	StatusLabel.Size = UDim2.new(1, -44, 0, 16)
+	StatusLabel.Position = UDim2.fromOffset(22, 108)
+	StatusLabel.BackgroundTransparency = 1
+	StatusLabel.Text = "Building Explorer"
+	StatusLabel.Font = Enum.Font.Gotham
+	StatusLabel.TextSize = 10
+	StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+	StatusLabel.Parent = LoaderFrame
+	bind(StatusLabel, "TextColor3", "TextDim")
 
-	-- ========================================================
-	-- CONSOLE WINDOW
-	-- ========================================================
-	local consoleRoot = new("Frame", {
-		Name = "ConsoleRoot",
-		BackgroundTransparency = self.Theme.BgTrans,
-		BorderSizePixel = 0,
-		Size = opts.Size or UDim2.fromOffset(540, 240),
-		Position = opts.Position or UDim2.new(0.5, 0, 0.5, 0),
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Parent = Screen,
-		Visible = false,
-		ClipsDescendants = true,
-	})
-	bind(consoleRoot, "BackgroundColor3", "Bg")
-	bind(new("UIStroke", { Thickness = 1, Parent = consoleRoot }), "Color", "Border")
-	self.Root = consoleRoot
+	local BarBg = Instance.new("Frame")
+	BarBg.Size = UDim2.new(1, -44, 0, 3)
+	BarBg.Position = UDim2.fromOffset(22, 128)
+	BarBg.BackgroundColor3 = Color3.fromRGB(45, 28, 28)
+	BarBg.BorderSizePixel = 0
+	BarBg.Parent = LoaderFrame
 
-	local titleBar = new("Frame", {
-		Name = "TitleBar",
-		BackgroundTransparency = 0.1,
-		BorderSizePixel = 0,
-		Size = UDim2.new(1, 0, 0, 22),
-		Parent = consoleRoot,
-	})
-	bind(titleBar, "BackgroundColor3", "TitleBg")
+	local BarFill = Instance.new("Frame")
+	BarFill.Size = UDim2.new(0, 0, 1, 0)
+	BarFill.BorderSizePixel = 0
+	BarFill.Parent = BarBg
+	bind(BarFill, "BackgroundColor3", "Accent")
 
-	bind(new("TextLabel", {
-		Text = titleText,
-		Font = Enum.Font.Code,
-		TextSize = 11,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 8, 0, 0),
-		Size = UDim2.new(0.6, 0, 1, 0),
-		Parent = titleBar,
-	}), "TextColor3", "White")
+	local VersionLabel = Instance.new("TextLabel")
+	VersionLabel.Size = UDim2.new(1, -24, 0, 14)
+	VersionLabel.Position = UDim2.new(0, 12, 1, -30)
+	VersionLabel.BackgroundTransparency = 1
+	VersionLabel.Text = self.Version
+	VersionLabel.Font = Enum.Font.Gotham
+	VersionLabel.TextSize = 9
+	VersionLabel.TextXAlignment = Enum.TextXAlignment.Right
+	VersionLabel.Parent = LoaderFrame
+	bind(VersionLabel, "TextColor3", "TextMuted")
 
-	bind(new("TextLabel", {
-		Text = versionText,
-		Font = Enum.Font.Code,
-		TextSize = 10,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		BackgroundTransparency = 1,
-		Position = UDim2.new(0.55, 0, 0, 0),
-		Size = UDim2.new(0.45, -44, 1, 0),
-		Parent = titleBar,
-	}), "TextColor3", "Red")
+	local CreditLabel = Instance.new("TextLabel")
+	CreditLabel.Size = UDim2.new(1, -24, 0, 14)
+	CreditLabel.Position = UDim2.new(0, 12, 1, -18)
+	CreditLabel.BackgroundTransparency = 1
+	CreditLabel.Text = opts.Credit or "created by @chromemyheart"
+	CreditLabel.Font = Enum.Font.Gotham
+	CreditLabel.TextSize = 9
+	CreditLabel.TextXAlignment = Enum.TextXAlignment.Right
+	CreditLabel.Parent = LoaderFrame
+	bind(CreditLabel, "TextColor3", "TextMuted")
 
-	local minBtn = new("TextButton", {
-		Text = "−",
-		Font = Enum.Font.Code,
-		TextSize = 13,
-		BackgroundTransparency = 1,
-		Size = UDim2.fromOffset(18, 22),
-		Position = UDim2.new(1, -40, 0, 0),
-		AutoButtonColor = false,
-		Parent = titleBar,
-	})
-	bind(minBtn, "TextColor3", "White")
+	-- =========================================================
+	-- 2. TOP FLOATING DOCK ("Close" + console / select)
+	-- =========================================================
+	local TopDock = Instance.new("Frame")
+	TopDock.Name = "TopDock"
+	TopDock.Size = UDim2.fromOffset(122, 58)
+	TopDock.Position = UDim2.new(0.5, 0, 0, 30)
+	TopDock.AnchorPoint = Vector2.new(0.5, 0)
+	TopDock.BackgroundTransparency = 0.08
+	TopDock.BorderSizePixel = 0
+	TopDock.Visible = false
+	TopDock.Parent = ScreenGui
+	bind(TopDock, "BackgroundColor3", "BgDark")
 
-	local plusBtn = new("TextButton", {
-		Text = "+",
-		Font = Enum.Font.Code,
-		TextSize = 13,
-		BackgroundTransparency = 1,
-		Size = UDim2.fromOffset(18, 22),
-		Position = UDim2.new(1, -18, 0, 0),
-		AutoButtonColor = false,
-		Parent = titleBar,
-	})
-	bind(plusBtn, "TextColor3", "White")
+	local DockStroke = Instance.new("UIStroke")
+	DockStroke.Thickness = 1
+	DockStroke.Parent = TopDock
+	bind(DockStroke, "Color", "Border")
 
-	local logFrame = new("ScrollingFrame", {
-		Name = "Logs",
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		Size = UDim2.new(1, 0, 1, -46),
-		Position = UDim2.new(0, 0, 0, 22),
-		CanvasSize = UDim2.new(0, 0, 0, 0),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollBarThickness = 2,
-		Parent = consoleRoot,
-	})
-	bind(logFrame, "ScrollBarImageColor3", "Border")
-	new("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 4), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 8), Parent = logFrame })
-	new("UIListLayout", { Padding = UDim.new(0, 1), SortOrder = Enum.SortOrder.LayoutOrder, Parent = logFrame })
-	self.LogFrame = logFrame
+	local CloseBtn = Instance.new("TextButton")
+	CloseBtn.Size = UDim2.new(1, 0, 0, 18)
+	CloseBtn.BorderSizePixel = 0
+	CloseBtn.Text = "Close"
+	CloseBtn.Font = Enum.Font.Gotham
+	CloseBtn.TextSize = 10
+	CloseBtn.Parent = TopDock
+	bind(CloseBtn, "BackgroundColor3", "Header")
+	bind(CloseBtn, "TextColor3", "TextMain")
 
-	local inputBar = new("Frame", {
-		Name = "InputBar",
-		BackgroundTransparency = 0.05,
-		BorderSizePixel = 0,
-		Size = UDim2.new(1, 0, 0, 24),
-		Position = UDim2.new(0, 0, 1, -24),
-		Parent = consoleRoot,
-	})
-	bind(inputBar, "BackgroundColor3", "FooterBg")
-	bind(new("UIStroke", { Thickness = 1, Parent = inputBar }), "Color", "Border")
+	local function createDockItem(name, text, iconText, xOffset)
+		local btn = Instance.new("TextButton")
+		btn.Name = name
+		btn.Size = UDim2.fromOffset(52, 34)
+		btn.Position = UDim2.fromOffset(xOffset, 21)
+		btn.BackgroundTransparency = 1
+		btn.Text = ""
+		btn.Parent = TopDock
 
-	local input = new("TextBox", {
-		Name = "Input",
-		PlaceholderText = "type a command... (>help, >mode linoria, >theme <name>)",
-		Text = "",
-		Font = Enum.Font.Code,
-		TextSize = 11,
-		BackgroundTransparency = 1,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		ClearTextOnFocus = false,
-		Size = UDim2.new(1, -16, 1, 0),
-		Position = UDim2.new(0, 8, 0, 0),
-		Parent = inputBar,
-	})
-	bind(input, "TextColor3", "Text")
-	bind(input, "PlaceholderColor3", "TextDim")
-	self.Input = input
+		local icon = Instance.new("TextLabel")
+		icon.Size = UDim2.new(1, 0, 0, 20)
+		icon.BackgroundTransparency = 1
+		icon.Text = iconText
+		icon.Font = Enum.Font.GothamBold
+		icon.TextSize = 14
+		icon.Parent = btn
+		bind(icon, "TextColor3", "TextMain")
 
-	local minimized = false
-	minBtn.MouseButton1Click:Connect(function()
-		minimized = not minimized
-		logFrame.Visible = not minimized
-		inputBar.Visible = not minimized
-		consoleRoot.Size = minimized and UDim2.fromOffset(consoleRoot.AbsoluteSize.X, 22) or (opts.Size or UDim2.fromOffset(540, 240))
-	end)
-	plusBtn.MouseButton1Click:Connect(function()
-		consoleRoot.Visible = false
-	end)
-	makeDraggable(consoleRoot, titleBar)
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, 0, 0, 12)
+		lbl.Position = UDim2.fromOffset(0, 20)
+		lbl.BackgroundTransparency = 1
+		lbl.Text = text
+		lbl.Font = Enum.Font.Gotham
+		lbl.TextSize = 9
+		lbl.Parent = btn
+		bind(lbl, "TextColor3", "TextDim")
 
-	input.FocusLost:Connect(function(enter)
-		if not enter then return end
-		local text = input.Text
-		input.Text = ""
-		if text == "" then return end
-		table.insert(self.History, text)
-		self.HistoryIndex = #self.History
-		self:Echo("> " .. text)
-		self:Execute(text)
-	end)
+		return btn
+	end
 
-	-- ========================================================
-	-- LINORIA WINDOW (Tabbed Groupboxes)
-	-- ========================================================
-	local linoriaRoot = new("Frame", {
-		Name = "LinoriaRoot",
-		BackgroundTransparency = self.Theme.BgTrans,
-		BorderSizePixel = 0,
-		Size = opts.LinoriaSize or UDim2.fromOffset(560, 390),
-		Position = opts.LinoriaPosition or UDim2.new(0.5, 0, 0.5, 0),
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Parent = Screen,
-		Visible = false,
-	})
-	bind(linoriaRoot, "BackgroundColor3", "Bg")
-	bind(new("UIStroke", { Thickness = 1, Parent = linoriaRoot }), "Color", "Border")
-	bind(new("Frame", { BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 2), Parent = linoriaRoot }), "BackgroundColor3", "Red")
-	self.LinoriaRoot = linoriaRoot
+	local ConsoleDockBtn = createDockItem("ConsoleBtn", "console", "📄", 6)
+	local SelectDockBtn  = createDockItem("SelectBtn", "linoria", "📦", 64)
 
-	local lTitle = new("Frame", {
-		BorderSizePixel = 0,
-		Size = UDim2.new(1, 0, 0, 26),
-		Position = UDim2.fromOffset(0, 2),
-		Parent = linoriaRoot,
-	})
-	bind(lTitle, "BackgroundColor3", "TitleBg")
-	bind(new("TextLabel", {
-		Text = titleText .. "  |  " .. versionText,
-		Font = Enum.Font.Code,
-		TextSize = 11,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(10, 0),
-		Size = UDim2.new(1, -68, 1, 0),
-		Parent = lTitle,
-	}), "TextColor3", "White")
+	-- =========================================================
+	-- 3. MAIN CONSOLE WINDOW ("Winhvh")
+	-- =========================================================
+	local MainFrame = Instance.new("Frame")
+	MainFrame.Name = "MainFrame"
+	MainFrame.Size = UDim2.fromOffset(510, 310)
+	MainFrame.Position = UDim2.fromScale(0.5, 0.5)
+	MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	MainFrame.BorderSizePixel = 0
+	MainFrame.Visible = false
+	MainFrame.ClipsDescendants = true
+	MainFrame.Parent = ScreenGui
+	bind(MainFrame, "BackgroundColor3", "BgDark")
 
-	local switchBtn = new("TextButton", {
-		Text = "Console",
-		Font = Enum.Font.Code,
-		TextSize = 10,
-		BorderSizePixel = 0,
-		Size = UDim2.fromOffset(52, 18),
-		Position = UDim2.new(1, -60, 0, 4),
-		AutoButtonColor = false,
-		Parent = lTitle,
-	})
-	bind(switchBtn, "BackgroundColor3", "PanelBtn")
-	bind(switchBtn, "TextColor3", "White")
-	switchBtn.MouseButton1Click:Connect(function() self:SetMode("console") end)
+	local MainStroke = Instance.new("UIStroke")
+	MainStroke.Thickness = 1
+	MainStroke.Parent = MainFrame
+	bind(MainStroke, "Color", "Border")
 
-	local tabBar = new("Frame", {
-		BorderSizePixel = 0,
-		Size = UDim2.new(1, -16, 0, 24),
-		Position = UDim2.fromOffset(8, 34),
-		Parent = linoriaRoot,
-	})
-	bind(tabBar, "BackgroundColor3", "PanelBg")
-	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder, Parent = tabBar })
+	local Header = Instance.new("Frame")
+	Header.Name = "Header"
+	Header.Size = UDim2.new(1, 0, 0, 34)
+	Header.BorderSizePixel = 0
+	Header.Parent = MainFrame
+	bind(Header, "BackgroundColor3", "Header")
 
-	local pages = new("Frame", {
-		BackgroundTransparency = 1,
-		Size = UDim2.new(1, -16, 1, -72),
-		Position = UDim2.fromOffset(8, 64),
-		Parent = linoriaRoot,
-	})
-	makeDraggable(linoriaRoot, lTitle)
+	local HeaderLine = Instance.new("Frame")
+	HeaderLine.Size = UDim2.new(1, 0, 0, 1)
+	HeaderLine.Position = UDim2.new(0, 0, 1, -1)
+	HeaderLine.BorderSizePixel = 0
+	HeaderLine.Parent = Header
+	bind(HeaderLine, "BackgroundColor3", "Border")
 
-	function self:AddTab(name)
-		local isFirst = (#self.Tabs == 0)
-		local btn = new("TextButton", {
-			Text = name,
-			Font = Enum.Font.Code,
-			TextSize = 11,
-			BorderSizePixel = 0,
-			Size = UDim2.fromOffset(96, 24),
-			AutoButtonColor = false,
-			Parent = tabBar,
-		})
-		bind(btn, "BackgroundColor3", isFirst and "Bg" or "PanelBg")
-		bind(btn, "TextColor3", isFirst and "White" or "TextDim")
+	local TitleLabel = Instance.new("TextLabel")
+	TitleLabel.Size = UDim2.new(0.6, 0, 1, 0)
+	TitleLabel.Position = UDim2.fromOffset(12, 0)
+	TitleLabel.BackgroundTransparency = 1
+	TitleLabel.RichText = true
+	TitleLabel.Text = string.format('<b>%s</b> <font color="#9a8b8b">: %s</font>', opts.Title or "Winhvh", Username)
+	TitleLabel.Font = Enum.Font.Gotham
+	TitleLabel.TextSize = 12
+	TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+	TitleLabel.Parent = Header
+	bind(TitleLabel, "TextColor3", "TextMain")
 
-		local page = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = isFirst, Parent = pages })
+	local MacroLabel = Instance.new("TextLabel")
+	MacroLabel.Size = UDim2.fromOffset(90, 34)
+	MacroLabel.Position = UDim2.new(1, -138, 0, 0)
+	MacroLabel.BackgroundTransparency = 1
+	MacroLabel.Text = opts.Tag or "Zee [MACRO!]"
+	MacroLabel.Font = Enum.Font.GothamBold
+	MacroLabel.TextSize = 10
+	MacroLabel.TextXAlignment = Enum.TextXAlignment.Right
+	MacroLabel.Parent = Header
+	bind(MacroLabel, "TextColor3", "Accent")
 
-		local function col(xScale, xOff)
-			local sf = new("ScrollingFrame", {
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				Size = UDim2.new(0.5, -5, 1, 0),
-				Position = UDim2.new(xScale, xOff, 0, 0),
-				CanvasSize = UDim2.new(0, 0, 0, 0),
-				AutomaticCanvasSize = Enum.AutomaticSize.Y,
-				ScrollBarThickness = 2,
-				Parent = page,
-			})
-			bind(sf, "ScrollBarImageColor3", "Border")
-			new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = sf })
-			return sf
+	local MinBtn = Instance.new("TextButton")
+	MinBtn.Size = UDim2.fromOffset(22, 34)
+	MinBtn.Position = UDim2.new(1, -44, 0, 0)
+	MinBtn.BackgroundTransparency = 1
+	MinBtn.Text = "–"
+	MinBtn.Font = Enum.Font.GothamBold
+	MinBtn.TextSize = 14
+	MinBtn.Parent = Header
+	bind(MinBtn, "TextColor3", "TextDim")
+
+	local MaxBtn = Instance.new("TextButton")
+	MaxBtn.Size = UDim2.fromOffset(22, 34)
+	MaxBtn.Position = UDim2.new(1, -22, 0, 0)
+	MaxBtn.BackgroundTransparency = 1
+	MaxBtn.Text = "+"
+	MaxBtn.Font = Enum.Font.GothamBold
+	MaxBtn.TextSize = 14
+	MaxBtn.Parent = Header
+	bind(MaxBtn, "TextColor3", "TextDim")
+
+	local OutputScroll = Instance.new("ScrollingFrame")
+	OutputScroll.Name = "OutputScroll"
+	OutputScroll.Size = UDim2.new(1, -12, 1, -76)
+	OutputScroll.Position = UDim2.fromOffset(8, 40)
+	OutputScroll.BackgroundTransparency = 1
+	OutputScroll.BorderSizePixel = 0
+	OutputScroll.ScrollBarThickness = 5
+	OutputScroll.ScrollBarImageColor3 = Color3.fromRGB(70, 48, 48)
+	OutputScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	OutputScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+	OutputScroll.Parent = MainFrame
+
+	local OutputLayout = Instance.new("UIListLayout")
+	OutputLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	OutputLayout.Padding = UDim.new(0, 4)
+	OutputLayout.Parent = OutputScroll
+
+	local InputFrame = Instance.new("Frame")
+	InputFrame.Size = UDim2.new(1, 0, 0, 30)
+	InputFrame.Position = UDim2.new(0, 0, 1, -30)
+	InputFrame.BorderSizePixel = 0
+	InputFrame.Parent = MainFrame
+	bind(InputFrame, "BackgroundColor3", "Header")
+
+	local InputLine = Instance.new("Frame")
+	InputLine.Size = UDim2.new(1, 0, 0, 1)
+	InputLine.BorderSizePixel = 0
+	InputLine.Parent = InputFrame
+	bind(InputLine, "BackgroundColor3", "Border")
+
+	local CommandBox = Instance.new("TextBox")
+	CommandBox.Size = UDim2.new(1, -24, 1, 0)
+	CommandBox.Position = UDim2.fromOffset(12, 0)
+	CommandBox.BackgroundTransparency = 1
+	CommandBox.PlaceholderText = "type a command... (>help, >mode linoria, >theme <name>)"
+	CommandBox.Text = ""
+	CommandBox.Font = Enum.Font.Code
+	CommandBox.TextSize = 11
+	CommandBox.TextXAlignment = Enum.TextXAlignment.Left
+	CommandBox.ClearTextOnFocus = false
+	CommandBox.Parent = InputFrame
+	bind(CommandBox, "TextColor3", "TextMain")
+	bind(CommandBox, "PlaceholderColor3", "TextMuted")
+
+	-- =========================================================
+	-- 4. CLEAN LINORIA-STYLE PANEL (same 1px border & palette)
+	-- =========================================================
+	local LinoriaFrame = Instance.new("Frame")
+	LinoriaFrame.Name = "LinoriaFrame"
+	LinoriaFrame.Size = UDim2.fromOffset(510, 310)
+	LinoriaFrame.Position = UDim2.fromScale(0.5, 0.5)
+	LinoriaFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	LinoriaFrame.BorderSizePixel = 0
+	LinoriaFrame.Visible = false
+	LinoriaFrame.ClipsDescendants = true
+	LinoriaFrame.Parent = ScreenGui
+	bind(LinoriaFrame, "BackgroundColor3", "BgDark")
+
+	local LinStroke = Instance.new("UIStroke")
+	LinStroke.Thickness = 1
+	LinStroke.Parent = LinoriaFrame
+	bind(LinStroke, "Color", "Border")
+
+	local LinHeader = Instance.new("Frame")
+	LinHeader.Size = UDim2.new(1, 0, 0, 34)
+	LinHeader.BorderSizePixel = 0
+	LinHeader.Parent = LinoriaFrame
+	bind(LinHeader, "BackgroundColor3", "Header")
+
+	local LinHeaderLine = Instance.new("Frame")
+	LinHeaderLine.Size = UDim2.new(1, 0, 0, 1)
+	LinHeaderLine.Position = UDim2.new(0, 0, 1, -1)
+	LinHeaderLine.BorderSizePixel = 0
+	LinHeaderLine.Parent = LinHeader
+	bind(LinHeaderLine, "BackgroundColor3", "Border")
+
+	local LinTitle = Instance.new("TextLabel")
+	LinTitle.Size = UDim2.new(0.7, 0, 1, 0)
+	LinTitle.Position = UDim2.fromOffset(12, 0)
+	LinTitle.BackgroundTransparency = 1
+	LinTitle.Text = (opts.Title or "lockinsense") .. " | linoria"
+	LinTitle.Font = Enum.Font.GothamBold
+	LinTitle.TextSize = 12
+	LinTitle.TextXAlignment = Enum.TextXAlignment.Left
+	LinTitle.Parent = LinHeader
+	bind(LinTitle, "TextColor3", "TextMain")
+
+	local LinSwitch = Instance.new("TextButton")
+	LinSwitch.Size = UDim2.fromOffset(64, 20)
+	LinSwitch.Position = UDim2.new(1, -74, 0.5, -10)
+	LinSwitch.BorderSizePixel = 0
+	LinSwitch.Text = "console"
+	LinSwitch.Font = Enum.Font.Gotham
+	LinSwitch.TextSize = 10
+	LinSwitch.Parent = LinHeader
+	bind(LinSwitch, "BackgroundColor3", "ButtonBg")
+	bind(LinSwitch, "TextColor3", "TextMain")
+
+	local LinTabBar = Instance.new("Frame")
+	LinTabBar.Size = UDim2.new(1, -16, 0, 24)
+	LinTabBar.Position = UDim2.fromOffset(8, 42)
+	LinTabBar.BackgroundTransparency = 1
+	LinTabBar.Parent = LinoriaFrame
+
+	local LinTabLayout = Instance.new("UIListLayout")
+	LinTabLayout.FillDirection = Enum.FillDirection.Horizontal
+	LinTabLayout.Padding = UDim.new(0, 6)
+	LinTabLayout.Parent = LinTabBar
+
+	local LinBody = Instance.new("Frame")
+	LinBody.Size = UDim2.new(1, -16, 1, -74)
+	LinBody.Position = UDim2.fromOffset(8, 70)
+	LinBody.BackgroundTransparency = 1
+	LinBody.Parent = LinoriaFrame
+
+	makeDraggable(MainFrame, Header)
+	makeDraggable(LinoriaFrame, LinHeader)
+
+	-- API Object
+	local api = {
+		ScreenGui = ScreenGui,
+		Commands = {},
+		Tabs = {},
+	}
+
+	local lineOrder = 0
+	function api:Log(text, color)
+		lineOrder += 1
+		local lbl = Instance.new("TextLabel")
+		lbl.LayoutOrder = lineOrder
+		lbl.Size = UDim2.new(1, -8, 0, 0)
+		lbl.AutomaticSize = Enum.AutomaticSize.Y
+		lbl.BackgroundTransparency = 1
+		lbl.Text = "> " .. tostring(text)
+		lbl.TextColor3 = color or Colors.TextDim
+		lbl.Font = Enum.Font.Code
+		lbl.TextSize = 11
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.TextWrapped = true
+		lbl.Parent = OutputScroll
+		task.defer(function()
+			OutputScroll.CanvasPosition = Vector2.new(0, OutputScroll.AbsoluteCanvasSize.Y)
+		end)
+	end
+
+	function api:RegisterCommand(name, fn)
+		self.Commands[string.lower(name)] = fn
+	end
+
+	function api:SetTheme(name)
+		local key = string.lower(tostring(name))
+		local t = self.Themes[key]
+		if not t then return false end
+		Colors = t
+		self.CurrentTheme = key
+		for _, entry in ipairs(bindings) do
+			if entry.inst and entry.inst.Parent then
+				entry.inst[entry.prop] = Colors[entry.key]
+			end
 		end
+		LoaderGradient.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Colors.GradA),
+			ColorSequenceKeypoint.new(1, Colors.GradB),
+		})
+		return true
+	end
+	api.Themes = self.Themes
+	api.GetThemes = function() return lockinsense:GetThemes() end
 
-		local leftCol = col(0, 0)
-		local rightCol = col(0.5, 5)
-		local tabObj = { Btn = btn, Page = page }
-		table.insert(self.Tabs, tabObj)
+	function api:SetMode(mode)
+		mode = string.lower(tostring(mode))
+		self.CurrentMode = mode
+		if mode == "linoria" then
+			MainFrame.Visible = false
+			LinoriaFrame.Visible = true
+		else
+			LinoriaFrame.Visible = false
+			MainFrame.Visible = true
+		end
+	end
+
+	function api:AddTab(tabName)
+		local isFirst = (#self.Tabs == 0)
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.fromOffset(88, 24)
+		btn.BorderSizePixel = 0
+		btn.Text = tabName
+		btn.Font = Enum.Font.Gotham
+		btn.TextSize = 10
+		btn.Parent = LinTabBar
+		bind(btn, "BackgroundColor3", isFirst and "ButtonHover" or "ButtonBg")
+		bind(btn, "TextColor3", isFirst and "TextMain" or "TextDim")
+		local bs = Instance.new("UIStroke")
+		bs.Thickness = 1
+		bs.Parent = btn
+		bind(bs, "Color", "Border")
+
+		local page = Instance.new("Frame")
+		page.Size = UDim2.fromScale(1, 1)
+		page.BackgroundTransparency = 1
+		page.Visible = isFirst
+		page.Parent = LinBody
+
+		local left = Instance.new("ScrollingFrame")
+		left.Size = UDim2.new(0.5, -4, 1, 0)
+		left.BackgroundTransparency = 1
+		left.BorderSizePixel = 0
+		left.ScrollBarThickness = 3
+		left.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		left.CanvasSize = UDim2.new(0, 0, 0, 0)
+		left.Parent = page
+		local lLay = Instance.new("UIListLayout")
+		lLay.Padding = UDim.new(0, 6)
+		lLay.Parent = left
+
+		local right = Instance.new("ScrollingFrame")
+		right.Size = UDim2.new(0.5, -4, 1, 0)
+		right.Position = UDim2.new(0.5, 4, 0, 0)
+		right.BackgroundTransparency = 1
+		right.BorderSizePixel = 0
+		right.ScrollBarThickness = 3
+		right.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		right.CanvasSize = UDim2.new(0, 0, 0, 0)
+		right.Parent = page
+		local rLay = Instance.new("UIListLayout")
+		rLay.Padding = UDim.new(0, 6)
+		rLay.Parent = right
+
+		local tab = { Btn = btn, Page = page }
+		table.insert(self.Tabs, tab)
 
 		btn.MouseButton1Click:Connect(function()
 			for _, t in ipairs(self.Tabs) do
 				t.Page.Visible = false
-				t.Btn.BackgroundColor3 = self.Theme.PanelBg
-				t.Btn.TextColor3 = self.Theme.TextDim
+				t.Btn.BackgroundColor3 = Colors.ButtonBg
+				t.Btn.TextColor3 = Colors.TextDim
 			end
 			page.Visible = true
-			btn.BackgroundColor3 = self.Theme.Bg
-			btn.TextColor3 = self.Theme.White
+			btn.BackgroundColor3 = Colors.ButtonHover
+			btn.TextColor3 = Colors.TextMain
 		end)
 
-		local function groupbox(parentCol, boxTitle)
-			local box = new("Frame", {
-				BorderSizePixel = 0,
-				Size = UDim2.new(1, 0, 0, 28),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				Parent = parentCol,
-			})
-			bind(box, "BackgroundColor3", "PanelBg")
-			bind(new("UIStroke", { Thickness = 1, Parent = box }), "Color", "Border")
-			bind(new("Frame", { BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 2), Parent = box }), "BackgroundColor3", "Red")
+		local function makeBox(parent, titleText)
+			local box = Instance.new("Frame")
+			box.Size = UDim2.new(1, 0, 0, 26)
+			box.AutomaticSize = Enum.AutomaticSize.Y
+			box.BorderSizePixel = 0
+			box.Parent = parent
+			bind(box, "BackgroundColor3", "BgMid")
+			local s = Instance.new("UIStroke")
+			s.Thickness = 1
+			s.Parent = box
+			bind(s, "Color", "Border")
 
-			bind(new("TextLabel", {
-				Text = boxTitle,
-				Font = Enum.Font.Code,
-				TextSize = 11,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				BackgroundTransparency = 1,
-				Position = UDim2.fromOffset(8, 4),
-				Size = UDim2.new(1, -16, 0, 18),
-				Parent = box,
-			}), "TextColor3", "White")
+			local lbl = Instance.new("TextLabel")
+			lbl.Size = UDim2.new(1, -10, 0, 20)
+			lbl.Position = UDim2.fromOffset(6, 2)
+			lbl.BackgroundTransparency = 1
+			lbl.Text = titleText
+			lbl.Font = Enum.Font.GothamBold
+			lbl.TextSize = 10
+			lbl.TextXAlignment = Enum.TextXAlignment.Left
+			lbl.Parent = box
+			bind(lbl, "TextColor3", "TextMain")
 
-			local holder = new("Frame", {
-				BackgroundTransparency = 1,
-				Position = UDim2.fromOffset(8, 26),
-				Size = UDim2.new(1, -16, 0, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				Parent = box,
-			})
-			new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = holder })
-			new("UIPadding", { PaddingBottom = UDim.new(0, 8), Parent = holder })
+			local holder = Instance.new("Frame")
+			holder.Size = UDim2.new(1, -10, 0, 0)
+			holder.Position = UDim2.fromOffset(6, 24)
+			holder.AutomaticSize = Enum.AutomaticSize.Y
+			holder.BackgroundTransparency = 1
+			holder.Parent = box
+			local lay = Instance.new("UIListLayout")
+			lay.Padding = UDim.new(0, 4)
+			lay.Parent = holder
+			local pad = Instance.new("UIPadding")
+			pad.PaddingBottom = UDim.new(0, 6)
+			pad.Parent = holder
 
 			local g = {}
-			function g:AddToggle(label, default, cb)
+			function g:AddToggle(text, default, cb)
 				local state = default or false
-				local row = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), Parent = holder })
-				local chk = bind(new("Frame", { BorderSizePixel = 0, Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(0, 2), Parent = row }), "BackgroundColor3", state and "Red" or "Bg")
-				bind(new("UIStroke", { Thickness = 1, Parent = chk }), "Color", "Border")
-				bind(new("TextLabel", { Text = label, Font = Enum.Font.Code, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1, Position = UDim2.fromOffset(18, 0), Size = UDim2.new(1, -18, 1, 0), Parent = row }), "TextColor3", "Text")
-				row.MouseButton1Click:Connect(function()
+				local b = Instance.new("TextButton")
+				b.Size = UDim2.new(1, 0, 0, 18)
+				b.BorderSizePixel = 0
+				b.Text = (state and "[x] " or "[ ] ") .. text
+				b.Font = Enum.Font.Code
+				b.TextSize = 10
+				b.TextXAlignment = Enum.TextXAlignment.Left
+				b.Parent = holder
+				bind(b, "BackgroundColor3", "ButtonBg")
+				bind(b, "TextColor3", state and "Accent" or "TextDim")
+				b.MouseButton1Click:Connect(function()
 					state = not state
-					chk.BackgroundColor3 = state and LockinSense.Theme.Red or LockinSense.Theme.Bg
+					b.Text = (state and "[x] " or "[ ] ") .. text
+					b.TextColor3 = state and Colors.Accent or Colors.TextDim
 					if cb then cb(state) end
 				end)
 			end
-			function g:AddButton(label, cb)
-				local b = new("TextButton", { Text = label, Font = Enum.Font.Code, TextSize = 11, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 20), AutoButtonColor = false, Parent = holder })
-				bind(b, "BackgroundColor3", "PanelBtn")
-				bind(b, "TextColor3", "White")
-				bind(new("UIStroke", { Thickness = 1, Parent = b }), "Color", "Border")
+			function g:AddButton(text, cb)
+				local b = Instance.new("TextButton")
+				b.Size = UDim2.new(1, 0, 0, 20)
+				b.BorderSizePixel = 0
+				b.Text = text
+				b.Font = Enum.Font.Gotham
+				b.TextSize = 10
+				b.Parent = holder
+				bind(b, "BackgroundColor3", "ButtonBg")
+				bind(b, "TextColor3", "TextMain")
 				b.MouseButton1Click:Connect(function() if cb then cb() end end)
 			end
-			function g:AddSlider(label, min, max, default, suffix, cb)
-				suffix = suffix or ""
-				local val = math.clamp(default or min, min, max)
-				local wrap = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 28), Parent = holder })
-				local lbl = bind(new("TextLabel", { Text = string.format("%s: %s%s/%s%s", label, val, suffix, max, suffix), Font = Enum.Font.Code, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 14), Parent = wrap }), "TextColor3", "TextDim")
-				local bar = bind(new("TextButton", { Text = "", BorderSizePixel = 0, Position = UDim2.fromOffset(0, 16), Size = UDim2.new(1, 0, 0, 10), Parent = wrap }), "BackgroundColor3", "Bg")
-				local fill = bind(new("Frame", { BorderSizePixel = 0, Size = UDim2.new((val - min) / (max - min), 0, 1, 0), Parent = bar }), "BackgroundColor3", "Red")
-				local sliding = false
-				local function upd(inp)
-					local pct = math.clamp((inp.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
-					val = math.floor(min + (max - min) * pct)
-					fill.Size = UDim2.new(pct, 0, 1, 0)
-					lbl.Text = string.format("%s: %s%s/%s%s", label, val, suffix, max, suffix)
-					if cb then cb(val) end
-				end
-				bar.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then sliding = true; upd(i) end end)
-				UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then sliding = false end end)
-				UIS.InputChanged:Connect(function(i) if sliding and i.UserInputType == Enum.UserInputType.MouseMovement then upd(i) end end)
-			end
-			function g:AddDropdown(label, optsList, default, cb)
+			function g:AddDropdown(text, list, default, cb)
 				local idx = 1
-				for i, v in ipairs(optsList) do if v == default then idx = i end end
-				local b = new("TextButton", { Text = label .. ": " .. (optsList[idx] or ""), Font = Enum.Font.Code, TextSize = 10, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 20), AutoButtonColor = false, Parent = holder })
-				bind(b, "BackgroundColor3", "PanelBtn")
-				bind(b, "TextColor3", "White")
-				bind(new("UIStroke", { Thickness = 1, Parent = b }), "Color", "Border")
+				for i, v in ipairs(list) do if v == default then idx = i end end
+				local b = Instance.new("TextButton")
+				b.Size = UDim2.new(1, 0, 0, 20)
+				b.BorderSizePixel = 0
+				b.Text = text .. ": " .. (list[idx] or "")
+				b.Font = Enum.Font.Code
+				b.TextSize = 10
+				b.Parent = holder
+				bind(b, "BackgroundColor3", "ButtonBg")
+				bind(b, "TextColor3", "TextMain")
 				b.MouseButton1Click:Connect(function()
-					idx = (idx % #optsList) + 1
-					b.Text = label .. ": " .. optsList[idx]
-					if cb then cb(optsList[idx]) end
+					idx = (idx % #list) + 1
+					b.Text = text .. ": " .. list[idx]
+					if cb then cb(list[idx]) end
 				end)
 			end
 			return g
 		end
 
-		function tabObj:AddLeftGroupbox(t) return groupbox(leftCol, t) end
-		function tabObj:AddRightGroupbox(t) return groupbox(rightCol, t) end
-		return tabObj
+		function tab:AddLeftGroupbox(t) return makeBox(left, t) end
+		function tab:AddRightGroupbox(t) return makeBox(right, t) end
+		return tab
 	end
 
-	-- Runtime mode switcher ("console" | "linoria" | "both")
-	function self:SetMode(mode)
-		mode = string.lower(tostring(mode))
-		self.Mode = mode
-		if mode == "console" then
-			consoleRoot.Visible = true
-			topPanel.Visible = (opts.ShowTopPanel ~= false)
-			linoriaRoot.Visible = false
-		elseif mode == "linoria" then
-			consoleRoot.Visible = false
-			topPanel.Visible = false
-			linoriaRoot.Visible = true
-		elseif mode == "both" then
-			consoleRoot.Visible = true
-			topPanel.Visible = (opts.ShowTopPanel ~= false)
-			linoriaRoot.Visible = true
-		end
-	end
+	-- Window controls
+	local minimized = false
+	local normalSize = UDim2.fromOffset(510, 310)
+	local expanded = false
 
-	-- TopPanel & ConsolePill wiring
-	closeTop.MouseButton1Click:Connect(function() topPanel.Visible = false end)
-	compileBtn.MouseButton1Click:Connect(function()
-		if opts.OnCompile then opts.OnCompile(self) else self:Success("compile triggered") end
+	MinBtn.MouseButton1Click:Connect(function()
+		minimized = not minimized
+		local target = minimized and UDim2.fromOffset(MainFrame.Size.X.Offset, 34) or (expanded and UDim2.fromOffset(680, 420) or normalSize)
+		TweenService:Create(MainFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = target }):Play()
 	end)
-	selectBtn.MouseButton1Click:Connect(function()
-		if opts.OnSelect then opts.OnSelect(self) else self:SetMode("linoria") end
+
+	MaxBtn.MouseButton1Click:Connect(function()
+		if minimized then minimized = false end
+		expanded = not expanded
+		local target = expanded and UDim2.fromOffset(680, 420) or normalSize
+		TweenService:Create(MainFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = target }):Play()
 	end)
-	pill.MouseButton1Click:Connect(function()
-		if self.Mode == "linoria" then
-			linoriaRoot.Visible = not linoriaRoot.Visible
+
+	CloseBtn.MouseButton1Click:Connect(function()
+		TopDock.Visible = false
+	end)
+
+	-- Clicking the persistent "Console" pill toggles TopDock + active UI
+	ConsolePill.MouseButton1Click:Connect(function()
+		if not TopDock.Visible then
+			TopDock.Visible = true
+			api:SetMode(api.CurrentMode)
 		else
-			if not topPanel.Visible then
-				topPanel.Visible = true
-				consoleRoot.Visible = true
+			if api.CurrentMode == "linoria" then
+				LinoriaFrame.Visible = not LinoriaFrame.Visible
 			else
-				consoleRoot.Visible = not consoleRoot.Visible
+				MainFrame.Visible = not MainFrame.Visible
 			end
 		end
 	end)
 
-	-- History / toggle key
-	UIS.InputBegan:Connect(function(i, gp)
-		if gp then return end
-		if i.KeyCode == Enum.KeyCode.Up and #self.History > 0 then
-			self.HistoryIndex = math.max(1, self.HistoryIndex - 1)
-			input.Text = self.History[self.HistoryIndex] or ""
-		elseif i.KeyCode == Enum.KeyCode.Down and #self.History > 0 then
-			self.HistoryIndex = math.min(#self.History, self.HistoryIndex + 1)
-			input.Text = self.History[self.HistoryIndex] or ""
-		elseif i.KeyCode == Enum.KeyCode.Backquote then
-			if self.Mode == "linoria" then
-				linoriaRoot.Visible = not linoriaRoot.Visible
+	ConsoleDockBtn.MouseButton1Click:Connect(function()
+		api:SetMode("console")
+	end)
+
+	SelectDockBtn.MouseButton1Click:Connect(function()
+		api:SetMode("linoria")
+	end)
+
+	LinSwitch.MouseButton1Click:Connect(function()
+		api:SetMode("console")
+	end)
+
+	CommandBox.FocusLost:Connect(function(enterPressed)
+		if not enterPressed then return end
+		local raw = CommandBox.Text
+		CommandBox.Text = ""
+		if raw == "" then return end
+
+		local trimmed = raw:gsub("^%s+", ""):gsub("%s+$", "")
+		local lower = string.lower(trimmed)
+		local parts = lower:gsub("^>", ""):split(" ")
+		local cmd = parts[1]
+
+		if cmd == "help" then
+			api:Log("Commands: >help, >clear, >info, >close, >mode <console|linoria>, >themes, >theme <name>", Colors.TextMain)
+		elseif cmd == "clear" then
+			for _, child in ipairs(OutputScroll:GetChildren()) do
+				if child:IsA("TextLabel") then child:Destroy() end
+			end
+			api:Log("Console cleared", Colors.TextDim)
+		elseif cmd == "info" then
+			api:Log("Winhvh v3.0 | User: " .. Username .. " | Theme: " .. api.CurrentTheme, Colors.Accent)
+		elseif cmd == "close" then
+			MainFrame.Visible = false
+		elseif cmd == "themes" then
+			api:Log("Themes: " .. table.concat(api:GetThemes(), ", "), Colors.TextMain)
+		elseif cmd == "theme" and parts[2] then
+			if api:SetTheme(parts[2]) then
+				api:Log("Theme switched to: " .. parts[2], Colors.Accent)
 			else
-				consoleRoot.Visible = not consoleRoot.Visible
+				api:Log("Unknown theme: " .. parts[2], Colors.Accent)
 			end
+		elseif cmd == "mode" and parts[2] then
+			api:SetMode(parts[2])
+			api:Log("Mode switched to: " .. parts[2], Colors.Accent)
+		elseif api.Commands[cmd] then
+			api.Commands[cmd](parts, api)
+		else
+			api:Log("Unknown command: " .. raw .. " (try >help)", Colors.Accent)
 		end
 	end)
 
-	-- Built-in commands
-	self:RegisterCommand("help", "List all commands", function(_, c)
-		local names = {}
-		for name, cmd in pairs(c.Commands) do table.insert(names, name .. " - " .. cmd.Description) end
-		table.sort(names)
-		for _, line in ipairs(names) do c:Log(line, c.Theme.TextDim) end
-	end)
-	self:RegisterCommand("mode", "Switch UI: mode <console|linoria|both>", function(args, c)
-		if args[1] then c:SetMode(args[1]); c:Success("Mode -> " .. args[1]:lower()) end
-	end)
-	self:RegisterCommand("themes", "List all 12 themes", function(_, c)
-		c:Log(table.concat(LockinSense:GetThemes(), ", "), c.Theme.RedBright)
-	end)
-	self:RegisterCommand("theme", "Switch theme: theme <name>", function(args, c)
-		if args[1] and LockinSense:SetTheme(args[1]) then c:Success("Theme -> " .. args[1]:lower()) else c:Error("Unknown theme") end
-	end)
-	self:RegisterCommand("clear", "Clear console logs", function(_, c)
-		for _, lbl in ipairs(c.Logs) do if lbl then lbl:Destroy() end end
-		table.clear(c.Logs)
-	end)
+	-- Loading sequence -> hide LoaderFrame, pop ConsolePill, show dock + active UI
+	task.spawn(function()
+		local steps = {
+			{ text = "Building Explorer", pct = 0.35, wait = 0.45 },
+			{ text = "Loading saved theme: " .. api.CurrentTheme, pct = 0.72, wait = 0.45 },
+			{ text = "Initializing console...", pct = 1.00, wait = 0.35 },
+		}
 
-	-- Splash -> persistent Console pill
-	if opts.Splash ~= false then
-		local loader = new("Frame", {
-			Name = "Loader",
-			BorderSizePixel = 0,
-			Size = UDim2.fromOffset(310, 175),
-			Position = UDim2.fromScale(0.5, 0.5),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Parent = Screen,
-		})
-		bind(loader, "BackgroundColor3", "Bg")
-		bind(new("UIStroke", { Thickness = 1, Parent = loader }), "Color", "Border")
-		local grad = new("UIGradient", { Rotation = 35, Parent = loader })
-		table.insert(bindings, { inst = grad, prop = "GradSequence", key = "GradA" })
-		grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, self.Theme.GradA), ColorSequenceKeypoint.new(1, self.Theme.GradB) })
-
-		bind(new("TextLabel", { Text = "Console +++", Font = Enum.Font.GothamBold, TextSize = 18, TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1, Position = UDim2.fromOffset(22, 26), Size = UDim2.new(1, -36, 0, 28), Parent = loader }), "TextColor3", "White")
-		bind(new("TextLabel", { Text = (opts.Title or "LockinSense") .. " universal console", Font = Enum.Font.Gotham, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1, Position = UDim2.fromOffset(22, 52), Size = UDim2.new(1, -36, 0, 16), Parent = loader }), "TextColor3", "TextDim")
-		local status = bind(new("TextLabel", { Text = "Building Explorer", Font = Enum.Font.Gotham, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1, Position = UDim2.fromOffset(22, 108), Size = UDim2.new(1, -44, 0, 16), Parent = loader }), "TextColor3", "TextDim")
-		local barBg = bind(new("Frame", { BorderSizePixel = 0, Position = UDim2.fromOffset(22, 128), Size = UDim2.new(1, -44, 0, 3), Parent = loader }), "BackgroundColor3", "Border")
-		local barFill = bind(new("Frame", { BorderSizePixel = 0, Size = UDim2.new(0, 0, 1, 0), Parent = barBg }), "BackgroundColor3", "Red")
-
-		task.spawn(function()
-			local steps = {
-				{ "Building Explorer", 0.35, 0.35 },
-				{ "Loading theme: " .. self.CurrentTheme, 0.72, 0.35 },
-				{ "Initializing console...", 1.0, 0.30 },
-			}
-			for _, s in ipairs(steps) do
-				status.Text = s[1]
-				TweenService:Create(barFill, TweenInfo.new(s[3], Enum.EasingStyle.Quad), { Size = UDim2.new(s[2], 0, 1, 0) }):Play()
-				task.wait(s[3] + 0.05)
-			end
-			loader:Destroy()
-			revealPill()
-			self:SetMode(self.Mode)
-			self:Success("Loaded theme: " .. self.CurrentTheme)
-		end)
-	else
-		revealPill()
-		self:SetMode(self.Mode)
-	end
-
-	return self
-end
-
--- ============================================================
--- CONSOLE API
--- ============================================================
-
-function LockinSense:Log(text, color)
-	local lbl = new("TextLabel", {
-		Text = text,
-		Font = Enum.Font.Code,
-		TextSize = 11,
-		TextColor3 = color or self.Theme.Text,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextWrapped = true,
-		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		Parent = self.LogFrame,
-	})
-	table.insert(self.Logs, lbl)
-	if #self.Logs > self.MaxLogs then
-		local old = table.remove(self.Logs, 1)
-		if old then old:Destroy() end
-	end
-	task.defer(function()
-		if self.LogFrame then
-			self.LogFrame.CanvasPosition = Vector2.new(0, self.LogFrame.AbsoluteCanvasSize.Y)
+		for _, step in ipairs(steps) do
+			StatusLabel.Text = step.text
+			TweenService:Create(BarFill, TweenInfo.new(step.wait, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = UDim2.new(step.pct, 0, 1, 0)
+			}):Play()
+			task.wait(step.wait + 0.08)
 		end
+
+		LoaderFrame.Visible = false
+		popConsolePill()
+		TopDock.Visible = true
+		api:SetMode(api.CurrentMode)
+
+		api:Log("Loaded saved theme: " .. api.CurrentTheme, Colors.TextMain)
+		api:Log("Winhvh loaded", Colors.TextDim)
+		api:Log("Welcome " .. Username, Colors.TextDim)
+		api:Log("Type >help for commands", Colors.TextDim)
 	end)
-	return lbl
+
+	return api
 end
 
-function LockinSense:Echo(text) return self:Log(text, self.Theme.Red) end
-function LockinSense:Success(text) return self:Log("> " .. text, self.Theme.TextDim) end
-function LockinSense:Error(text) return self:Log("! " .. text, self.Theme.Red) end
-
-function LockinSense:RegisterCommand(name, description, callback)
-	self.Commands[name:lower()] = { Description = description, Callback = callback }
-end
-
-function LockinSense:Execute(text)
-	local args = {}
-	for word in text:gmatch("%S+") do table.insert(args, word) end
-	if #args == 0 then return end
-	local cmdName = args[1]:lower():gsub("^>", "")
-	table.remove(args, 1)
-	local cmd = self.Commands[cmdName]
-	if cmd then
-		local ok, err = pcall(cmd.Callback, args, self)
-		if not ok then self:Error("Command error: " .. tostring(err)) end
-	else
-		self:Error("Unknown command: " .. cmdName)
-	end
-end
-
-return LockinSense
+return lockinsense
