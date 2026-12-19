@@ -304,6 +304,18 @@ function LockinSense:Init(opts)
 		task.defer(function() OutputScroll.CanvasPosition = Vector2.new(0, OutputScroll.AbsoluteCanvasSize.Y) end)
 	end
 
+	function api:LogLines(lines, color, delaySec)
+		if type(lines) ~= 'table' then return end
+		local step = delaySec or 0.03
+		task.spawn(function()
+			for _, line in ipairs(lines) do
+				if self.Unloaded or not OutputScroll.Parent then return end
+				self:Log(line, color)
+				if step > 0 then task.wait(step) end
+			end
+		end)
+	end
+
 	local function syncConsoleColors(scheme)
 		Colors.BgDark = Color3.fromHex(scheme.BackgroundColor)
 		Colors.Header = Color3.fromHex(scheme.MainColor)
@@ -370,14 +382,30 @@ function LockinSense:Init(opts)
 
 		api:Log('cmd: ' .. raw, Colors.TextDim)
 		if lower == 'help' then
-			api:Log('Commands: >help, >clear log, >themes, >mode <console|linoria|both>, >theme <name>, >list cfg, >save cfg <name>, >load cfg <name>, >delete cfg <name>, >unload', Colors.TextMain)
+			api:LogLines({
+				'Commands:',
+				'  >help',
+				'  >clear log',
+				'  >themes',
+				'  >mode <console|linoria|both>',
+				'  >theme <name>',
+				'  >list cfg',
+				'  >save cfg <name>',
+				'  >load cfg <name>',
+				'  >delete cfg <name>',
+				'  >unload',
+			}, Colors.TextMain, 0.025)
 		elseif lower == 'clear log' or lower == 'clear' then
 			for _, c in ipairs(OutputScroll:GetChildren()) do if c:IsA('TextLabel') then c:Destroy() end end
 			order = 0
 			api:Log('Log cleared.', Colors.TextDim)
 		elseif lower == 'themes' or lower == 'list themes' then
 			local tlist = ThemeManager:GetThemes()
-			api:Log('Themes (' .. tostring(#tlist) .. '): ' .. table.concat(tlist, ', '), Colors.TextMain)
+			local lines = { 'Themes (' .. tostring(#tlist) .. '):' }
+			for _, tname in ipairs(tlist) do
+				table.insert(lines, '  ' .. tname)
+			end
+			api:LogLines(lines, Colors.TextMain, 0.025)
 		elseif lower == 'unload' then
 			api:Log('Unloading LockinSense...', Colors.Accent)
 			api:UnloadAll()
@@ -393,7 +421,11 @@ function LockinSense:Init(opts)
 			if #list == 0 then
 				api:Log('Configs: (none)', Colors.TextDim)
 			else
-				api:Log('Configs: ' .. table.concat(list, ', '), Colors.TextMain)
+				local lines = { 'Configs (' .. tostring(#list) .. '):' }
+				for _, cname in ipairs(list) do
+					table.insert(lines, '  ' .. cname)
+				end
+				api:LogLines(lines, Colors.TextMain, 0.025)
 			end
 		elseif lower:match('^load%s+cfg%s+') then
 			local cfg = trimmed:match('^[Ll][Oo][Aa][Dd]%s+[Cc][Ff][Gg]%s+(.+)$')
