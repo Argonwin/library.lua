@@ -1,5 +1,5 @@
--- lockinsense UI Library
--- Preserves the exact Winhvh / Console +++ layout + persistent sliding "Console" pill,
+-- lockinsense UI Library (fixed full version)
+-- Preserves the Winhvh / Console +++ layout + persistent sliding "Console" pill,
 -- with 12 themes and switchable "console" / "linoria" UI modes.
 
 local Players = game:GetService("Players")
@@ -233,9 +233,16 @@ function lockinsense:Init(opts)
 	opts = opts or {}
 	local Username = opts.Username or DefaultUser
 	local GUI_NAME = opts.Name or "LockinSenseUI"
-	local ParentGui = pcall(function() return CoreGui.Name end) and CoreGui or LocalPlayer:WaitForChild("PlayerGui")
-	if ParentGui:FindFirstChild(GUI_NAME) then
-		ParentGui[GUI_NAME]:Destroy()
+	local okParent, ParentGui = pcall(function()
+		return (gethui and gethui()) or CoreGui
+	end)
+	if not okParent or not ParentGui then
+		ParentGui = LocalPlayer and LocalPlayer:WaitForChild("PlayerGui")
+	end
+
+	local existing = ParentGui:FindFirstChild(GUI_NAME)
+	if existing then
+		existing:Destroy()
 	end
 
 	local ScreenGui = Instance.new("ScreenGui")
@@ -244,10 +251,9 @@ function lockinsense:Init(opts)
 	ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	ScreenGui.Parent = ParentGui
 
-	local themeName = string.lower(opts.Theme or "agent")
+	local themeName = string.lower(tostring(opts.Theme or "agent"))
 	local Colors = self.Themes[themeName] or self.Themes.agent
-	self.CurrentTheme = self.Themes[themeName] and themeName or "agent"
-	self.CurrentMode = string.lower(opts.Mode or "console")
+	themeName = self.Themes[themeName] and themeName or "agent"
 
 	local bindings = {}
 	local function bind(inst, prop, key)
@@ -396,7 +402,7 @@ function lockinsense:Init(opts)
 	bind(CreditLabel, "TextColor3", "TextMuted")
 
 	-- =========================================================
-	-- 2. TOP FLOATING DOCK ("Close" + console / select)
+	-- 2. TOP FLOATING DOCK ("Close" + console / linoria)
 	-- =========================================================
 	local TopDock = Instance.new("Frame")
 	TopDock.Name = "TopDock"
@@ -657,7 +663,12 @@ function lockinsense:Init(opts)
 		ScreenGui = ScreenGui,
 		Commands = {},
 		Tabs = {},
+		Themes = self.Themes,
+		CurrentTheme = themeName,
+		CurrentMode = string.lower(tostring(opts.Mode or "console")),
 	}
+	self.CurrentTheme = themeName
+	self.CurrentMode = api.CurrentMode
 
 	local lineOrder = 0
 	function api:Log(text, color)
@@ -680,7 +691,7 @@ function lockinsense:Init(opts)
 	end
 
 	function api:RegisterCommand(name, fn)
-		self.Commands[string.lower(name)] = fn
+		self.Commands[string.lower(tostring(name))] = fn
 	end
 
 	function api:SetTheme(name)
@@ -689,6 +700,7 @@ function lockinsense:Init(opts)
 		if not t then return false end
 		Colors = t
 		self.CurrentTheme = key
+		lockinsense.CurrentTheme = key
 		for _, entry in ipairs(bindings) do
 			if entry.inst and entry.inst.Parent then
 				entry.inst[entry.prop] = Colors[entry.key]
@@ -700,12 +712,13 @@ function lockinsense:Init(opts)
 		})
 		return true
 	end
-	api.Themes = self.Themes
+
 	api.GetThemes = function() return lockinsense:GetThemes() end
 
 	function api:SetMode(mode)
 		mode = string.lower(tostring(mode))
 		self.CurrentMode = mode
+		lockinsense.CurrentMode = mode
 		if mode == "linoria" then
 			MainFrame.Visible = false
 			LinoriaFrame.Visible = true
@@ -937,7 +950,7 @@ function lockinsense:Init(opts)
 			end
 			api:Log("Console cleared", Colors.TextDim)
 		elseif cmd == "info" then
-			api:Log("Winhvh v3.0 | User: " .. Username .. " | Theme: " .. api.CurrentTheme, Colors.Accent)
+			api:Log("Winhvh v3.0 | User: " .. Username .. " | Theme: " .. tostring(api.CurrentTheme), Colors.Accent)
 		elseif cmd == "close" then
 			MainFrame.Visible = false
 		elseif cmd == "themes" then
@@ -960,26 +973,35 @@ function lockinsense:Init(opts)
 
 	-- Loading sequence -> hide LoaderFrame, pop ConsolePill, show dock + active UI
 	task.spawn(function()
-		local steps = {
-			{ text = "Building Explorer", pct = 0.35, wait = 0.45 },
-			{ text = "Loading saved theme: " .. api.CurrentTheme, pct = 0.72, wait = 0.45 },
-			{ text = "Initializing console...", pct = 1.00, wait = 0.35 },
-		}
+		local currentThemeLabel = tostring(api.CurrentTheme or themeName or "agent")
+		local ok, err = pcall(function()
+			local steps = {
+				{ text = "Building Explorer", pct = 0.35, wait = 0.45 },
+				{ text = "Loading saved theme: " .. currentThemeLabel, pct = 0.72, wait = 0.45 },
+				{ text = "Initializing console...", pct = 1.00, wait = 0.35 },
+			}
 
-		for _, step in ipairs(steps) do
-			StatusLabel.Text = step.text
-			TweenService:Create(BarFill, TweenInfo.new(step.wait, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Size = UDim2.new(step.pct, 0, 1, 0)
-			}):Play()
-			task.wait(step.wait + 0.08)
+			for _, step in ipairs(steps) do
+				if not LoaderFrame or not LoaderFrame.Parent then return end
+				StatusLabel.Text = step.text
+				TweenService:Create(BarFill, TweenInfo.new(step.wait, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					Size = UDim2.new(step.pct, 0, 1, 0)
+				}):Play()
+				task.wait(step.wait + 0.08)
+			end
+		end)
+
+		if LoaderFrame and LoaderFrame.Parent then
+			LoaderFrame.Visible = false
 		end
-
-		LoaderFrame.Visible = false
 		popConsolePill()
 		TopDock.Visible = true
-		api:SetMode(api.CurrentMode)
+		api:SetMode(api.CurrentMode or "console")
 
-		api:Log("Loaded saved theme: " .. api.CurrentTheme, Colors.TextMain)
+		if not ok then
+			api:Log("Loader warning: " .. tostring(err), Colors.Accent)
+		end
+		api:Log("Loaded saved theme: " .. currentThemeLabel, Colors.TextMain)
 		api:Log("Winhvh loaded", Colors.TextDim)
 		api:Log("Welcome " .. Username, Colors.TextDim)
 		api:Log("Type >help for commands", Colors.TextDim)
