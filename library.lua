@@ -128,19 +128,31 @@ function LockinSense:Init(opts)
 	local BarBg = Instance.new('Frame'); BarBg.Size = UDim2.new(1, -44, 0, 3); BarBg.Position = UDim2.fromOffset(22, 128); BarBg.BackgroundColor3 = Color3.fromRGB(45, 28, 28); BarBg.BorderSizePixel = 0; BarBg.Parent = LoaderFrame
 	local BarFill = Instance.new('Frame'); BarFill.Size = UDim2.new(0, 0, 1, 0); BarFill.BackgroundColor3 = Colors.Accent; BarFill.BorderSizePixel = 0; BarFill.Parent = BarBg
 
-	-- Auto-scale helper for mobile / narrow screens
+	-- Auto-scale helper for mobile / narrow screens (Console + Linoria)
 	local UIScale = Instance.new('UIScale')
 	UIScale.Name = 'LockinSense_Scale'
 	UIScale.Parent = ScreenGui
 
+	local winScale = nil
+	local function computeMobileScale(vp, minRefW, minRefH, floorScale)
+		local isTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+		local isNarrow = (vp.X < 860) or (vp.Y < 500) or isTouch
+		if not isNarrow then return 1 end
+		local ratioW = vp.X / minRefW
+		local ratioH = vp.Y / minRefH
+		local target = math.min(ratioW, ratioH)
+		if isTouch then
+			target = math.min(target, 0.72)
+		end
+		return math.clamp(target, floorScale, 1)
+	end
+
 	local function updateScale()
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-		local minDim = math.min(vp.X, vp.Y)
-		local scale = 1
-		if vp.X < 650 or minDim < 460 then
-			scale = math.clamp(math.min(vp.X / 580, vp.Y / 430), 0.62, 1)
+		UIScale.Scale = computeMobileScale(vp, 760, 480, 0.45)
+		if winScale then
+			winScale.Scale = computeMobileScale(vp, 860, 660, 0.42)
 		end
-		UIScale.Scale = scale
 	end
 	updateScale()
 	if workspace.CurrentCamera then
@@ -163,7 +175,7 @@ function LockinSense:Init(opts)
 
 	-- TopDock (hidden until Pill is clicked)
 	local TopDock = Instance.new('Frame')
-	TopDock.Size = UDim2.fromOffset(238, 58); TopDock.Position = UDim2.new(0.5, 0, 0, 28); TopDock.AnchorPoint = Vector2.new(0.5, 0)
+	TopDock.Size = UDim2.fromOffset(292, 58); TopDock.Position = UDim2.new(0.5, 0, 0, 28); TopDock.AnchorPoint = Vector2.new(0.5, 0)
 	TopDock.BackgroundColor3 = Colors.BgDark; TopDock.BackgroundTransparency = 0.08; TopDock.BorderSizePixel = 0; TopDock.Visible = false; TopDock.ZIndex = 25; TopDock.Parent = ScreenGui
 	local DockStroke = Instance.new('UIStroke', TopDock); DockStroke.Color = Colors.Border
 
@@ -181,7 +193,8 @@ function LockinSense:Init(opts)
 	local ConsoleDockBtn = dockBtn('console', 'console', 6)
 	local LinoriaDockBtn = dockBtn('linoria', 'linoria', 62)
 	local BothDockBtn    = dockBtn('both',    'both',    118)
-	local UnloadDockBtn  = dockBtn('unload',  'unload',  174, Colors.Accent)
+	local HideDockBtn    = dockBtn('unload',  'hide',    174, Colors.TextMain)
+	local UnloadDockBtn  = dockBtn('unload',  'unload',  230, Colors.Accent)
 
 	-- Winhvh Console Window
 	local MainFrame = Instance.new('Frame')
@@ -210,11 +223,10 @@ function LockinSense:Init(opts)
 		Center = true, AutoShow = false, TabPadding = 8, MenuFadeTime = 0.15,
 	})
 	if Window.Holder then
-		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-		local winScale = Instance.new('UIScale')
+		winScale = Instance.new('UIScale')
 		winScale.Name = 'LockinSense_WinScale'
-		winScale.Scale = (vp.X < 650) and math.clamp(vp.X / 620, 0.58, 1) or 1
 		winScale.Parent = Window.Holder
+		updateScale()
 	end
 
 	ThemeManager:SetLibrary(Linoria)
@@ -353,10 +365,32 @@ function LockinSense:Init(opts)
 		return ok
 	end
 
+	local menusHidden = false
+	local lastMode = string.lower(tostring(opts.Mode or 'console'))
+
+	function api:SetMenusVisible(visible)
+		if self.Unloaded then return end
+		menusHidden = not visible
+		if visible then
+			self:SetMode(lastMode)
+		else
+			MainFrame.Visible = false
+			if Window.Holder then Window.Holder.Visible = false end
+		end
+	end
+
+	function api:ToggleMenus()
+		if self.Unloaded then return end
+		local anyOpen = MainFrame.Visible or (Window.Holder and Window.Holder.Visible)
+		self:SetMenusVisible(not anyOpen)
+	end
+
 	function api:SetMode(mode)
 		if self.Unloaded then return end
 		mode = string.lower(tostring(mode))
 		self.Mode = mode
+		lastMode = mode
+		menusHidden = false
 		if mode == 'linoria' then
 			MainFrame.Visible = false
 			if Window.Holder then Window.Holder.Visible = true end
@@ -383,7 +417,76 @@ function LockinSense:Init(opts)
 	ConsoleDockBtn.MouseButton1Click:Connect(function() api:Log('Dock: mode -> console'); api:SetMode('console'); setDock(false) end)
 	LinoriaDockBtn.MouseButton1Click:Connect(function() api:Log('Dock: mode -> linoria'); api:SetMode('linoria'); setDock(false) end)
 	BothDockBtn.MouseButton1Click:Connect(function() api:Log('Dock: mode -> both'); api:SetMode('both'); setDock(false) end)
+	HideDockBtn.MouseButton1Click:Connect(function()
+		api:ToggleMenus()
+		setDock(false)
+		api:Log('Dock: menus -> ' .. (menusHidden and 'hidden' or 'shown'), Colors.TextDim)
+	end)
 	UnloadDockBtn.MouseButton1Click:Connect(function() api:Log('Dock: unload requested', Colors.Accent); setDock(false); api:UnloadAll() end)
+
+	api.MenuKeybind = Enum.KeyCode.RightControl
+	api.MenuKeybindTarget = 'active' -- 'active' (follows current mode) | 'console' | 'linoria' | 'both'
+
+	function api:SetMenuKeybind(key)
+		if typeof(key) == 'EnumItem' and key.EnumType == Enum.KeyCode then
+			self.MenuKeybind = key
+		elseif type(key) == 'string' then
+			local kc = Enum.KeyCode[key]
+			if kc then self.MenuKeybind = kc end
+		end
+	end
+
+	function api:SetMenuKeybindTarget(target)
+		local t = string.lower(tostring(target or 'active'))
+		if t == 'console' or t == 'linoria' or t == 'both' or t == 'active' then
+			self.MenuKeybindTarget = t
+		end
+	end
+
+	function api:SetUIScale(overrideScale)
+		if overrideScale == nil or overrideScale == 'auto' then
+			updateScale()
+			return
+		end
+		local n = tonumber(overrideScale)
+		if n then
+			n = math.clamp(n, 0.35, 1.5)
+			UIScale.Scale = n
+			if winScale then winScale.Scale = n end
+		end
+	end
+
+	local function toggleForTarget(target)
+		if api.Unloaded then return end
+		target = string.lower(tostring(target or 'active'))
+		if target == 'active' then
+			target = lastMode
+		end
+
+		if target == 'console' then
+			MainFrame.Visible = not MainFrame.Visible
+			menusHidden = not (MainFrame.Visible or (Window.Holder and Window.Holder.Visible))
+		elseif target == 'linoria' then
+			if Window.Holder then
+				Window.Holder.Visible = not Window.Holder.Visible
+			end
+			menusHidden = not (MainFrame.Visible or (Window.Holder and Window.Holder.Visible))
+		elseif target == 'both' then
+			local anyOpen = MainFrame.Visible or (Window.Holder and Window.Holder.Visible)
+			api:SetMenusVisible(not anyOpen)
+		else
+			api:ToggleMenus()
+		end
+	end
+
+	local menuKeybindConn = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if api.Unloaded or gameProcessed then return end
+		if input.KeyCode == api.MenuKeybind then
+			setDock(false)
+			toggleForTarget(api.MenuKeybindTarget)
+		end
+	end)
+	api:RegisterConnection(menuKeybindConn)
 
 	CommandBox.FocusLost:Connect(function(enter)
 		if not enter then return end
@@ -401,9 +504,6 @@ function LockinSense:Init(opts)
 				'  >help',
 				'  >clear log',
 				'  >themes',
-				'  >chams <on|off|toggle>',
-				'  >chams theme <name>',
-				'  >armor <on|off>',
 				'  >mode <console|linoria|both>',
 				'  >theme <name>',
 				'  >list cfg',
@@ -456,32 +556,6 @@ function LockinSense:Init(opts)
 			local cfg = trimmed:match('^[Dd][Ee][Ll][Ee]?[Tt]?[Ee]?%s+[Cc][Ff][Gg]%s+(.+)$')
 			local ok, err = SaveManager:Delete(cfg)
 			api:Log(ok and ('Deleted cfg: ' .. cfg) or ('Delete cfg failed: ' .. tostring(err)), ok and Colors.TextMain or Colors.Accent)
-		elseif lower:match('^chams%s+theme%s+') then
-			local tname = trimmed:match('^[Cc][Hh][Aa][Mm][Ss]%s+[Tt][Hh][Ee][Mm][Ee]%s+(.+)$')
-			if api.Chams and tname then
-				local okT = pcall(function() api.Chams:SetTheme(tname) end)
-				api:Log(okT and ('Chams theme -> ' .. tname) or ('Chams theme failed: ' .. tostring(tname)), okT and Colors.Accent or Colors.Accent)
-			else
-				api:Log('Chams not initialized.', Colors.Accent)
-			end
-		elseif lower:match('^chams') then
-			if not api.Chams then
-				api:Log('Chams not initialized.', Colors.Accent)
-			elseif lower:match('on$') then
-				api.Chams:Enable(); api:Log('Chams -> on', Colors.Accent)
-			elseif lower:match('off$') then
-				api.Chams:Disable(); api:Log('Chams -> off', Colors.TextDim)
-			else
-				api.Chams:Toggle(); api:Log('Chams toggled.', Colors.Accent)
-			end
-		elseif lower:match('^armor') then
-			if not api.Chams then
-				api:Log('Chams not initialized.', Colors.Accent)
-			else
-				local enableArmor = not lower:match('off$')
-				api.Chams:Set('ArmorESP', enableArmor)
-				api:Log('Armor ESP -> ' .. (enableArmor and 'on' or 'off'), Colors.Accent)
-			end
 		else
 			local args = lower:split(' ')
 			if api.Commands[args[1]] then
