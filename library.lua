@@ -101,6 +101,7 @@ function LockinSense:Init(opts)
 		workspace.CurrentCamera:GetPropertyChangedSignal('ViewportSize'):Connect(updateScale)
 	end
 
+	-- Top Pill
 	local Pill = Instance.new('TextButton')
 	Pill.Name = 'ConsolePill'
 	Pill.Size = UDim2.fromOffset(82, 18)
@@ -121,6 +122,47 @@ function LockinSense:Init(opts)
 	PillStroke.Color = Colors.Border; PillStroke.Thickness = 1; PillStroke.Transparency = 1
 	Instance.new('UICorner', Pill).CornerRadius = UDim.new(0, 3)
 
+	-- Dropdown Dock directly under the Pill
+	local DockFrame = Instance.new('Frame')
+	DockFrame.Name = 'ConsoleDock'
+	DockFrame.Size = UDim2.fromOffset(204, 48)
+	DockFrame.Position = UDim2.new(0.5, 0, 0, 28)
+	DockFrame.AnchorPoint = Vector2.new(0.5, 0)
+	DockFrame.BackgroundColor3 = Colors.BgDark
+	DockFrame.BackgroundTransparency = 0.08
+	DockFrame.BorderSizePixel = 0
+	DockFrame.Visible = false
+	DockFrame.ZIndex = 25
+	DockFrame.Parent = ScreenGui
+	local DockStroke = Instance.new('UIStroke', DockFrame)
+	DockStroke.Color = Colors.Border
+	Instance.new('UICorner', DockFrame).CornerRadius = UDim.new(0, 4)
+
+	local dockButtons = {}
+	local function makeDockBtn(text, x, color)
+		local b = Instance.new('TextButton')
+		b.Size = UDim2.fromOffset(60, 36)
+		b.Position = UDim2.fromOffset(x, 6)
+		b.BackgroundColor3 = Colors.Header
+		b.BorderSizePixel = 0
+		b.Text = text
+		b.TextColor3 = color or Colors.TextMain
+		b.Font = Enum.Font.Code
+		b.TextSize = 10
+		b.ZIndex = 26
+		b.Parent = DockFrame
+		local st = Instance.new('UIStroke', b)
+		st.Color = Colors.Border
+		Instance.new('UICorner', b).CornerRadius = UDim.new(0, 3)
+		table.insert(dockButtons, { btn = b, stroke = st, isAccent = color ~= nil })
+		return b
+	end
+
+	local DockConsoleBtn  = makeDockBtn('console',  6)
+	local DockSettingsBtn = makeDockBtn('settings', 72)
+	local DockUnloadBtn   = makeDockBtn('unload',   138, Colors.Accent)
+
+	-- Splash (Console +++)
 	local LoaderFrame = Instance.new('Frame')
 	LoaderFrame.Size = UDim2.fromOffset(310, 175)
 	LoaderFrame.Position = UDim2.fromScale(0.5, 0.5)
@@ -150,6 +192,7 @@ function LockinSense:Init(opts)
 	local BarBg = Instance.new('Frame'); BarBg.Size = UDim2.new(1, -44, 0, 3); BarBg.Position = UDim2.fromOffset(22, 128); BarBg.BackgroundColor3 = Color3.fromRGB(45, 28, 28); BarBg.BorderSizePixel = 0; BarBg.Parent = LoaderFrame
 	local BarFill = Instance.new('Frame'); BarFill.Size = UDim2.new(0, 0, 1, 0); BarFill.BackgroundColor3 = Colors.Accent; BarFill.BorderSizePixel = 0; BarFill.Parent = BarBg
 
+	-- Console Window
 	local MainFrame = Instance.new('Frame')
 	MainFrame.Size = UDim2.fromOffset(510, 310)
 	MainFrame.Position = UDim2.fromScale(0.5, 0.5)
@@ -192,6 +235,7 @@ function LockinSense:Init(opts)
 	CommandBox.Font = Enum.Font.Code; CommandBox.TextSize = 11; CommandBox.TextXAlignment = Enum.TextXAlignment.Left
 	CommandBox.ClearTextOnFocus = false; CommandBox.Parent = InputFrame
 
+	-- Settings Drawer (Config + Theme + Credits)
 	local Panel = Instance.new('ScrollingFrame')
 	Panel.Size = UDim2.new(0, 185, 1, -72); Panel.Position = UDim2.new(1, -191, 0, 38)
 	Panel.BackgroundColor3 = Colors.Header; Panel.BorderSizePixel = 0; Panel.ScrollBarThickness = 3
@@ -215,10 +259,12 @@ function LockinSense:Init(opts)
 	}
 
 	local pOrder = 0
+	local panelLabels, panelButtons = {}, {}
 	local function addLabel(text)
 		pOrder += 1
 		local l = Instance.new('TextLabel'); l.LayoutOrder = pOrder; l.Size = UDim2.new(1, 0, 0, 14); l.BackgroundTransparency = 1
 		l.Text = text; l.TextColor3 = Colors.Accent; l.Font = Enum.Font.Code; l.TextSize = 10; l.TextXAlignment = Enum.TextXAlignment.Left; l.ZIndex = 11; l.Parent = Panel
+		table.insert(panelLabels, l)
 		return l
 	end
 	local function addBtn(text, fn)
@@ -227,6 +273,7 @@ function LockinSense:Init(opts)
 		b.Text = text; b.TextColor3 = Colors.TextMain; b.Font = Enum.Font.Code; b.TextSize = 10; b.BorderSizePixel = 0; b.ZIndex = 11; b.Parent = Panel
 		local st = Instance.new('UIStroke', b); st.Color = Colors.Border; Instance.new('UICorner', b).CornerRadius = UDim.new(0, 3)
 		b.MouseButton1Click:Connect(fn)
+		table.insert(panelButtons, { btn = b, stroke = st })
 		return b
 	end
 
@@ -234,7 +281,7 @@ function LockinSense:Init(opts)
 	pOrder += 1
 	local CfgBox = Instance.new('TextBox'); CfgBox.LayoutOrder = pOrder; CfgBox.Size = UDim2.new(1, 0, 0, 22); CfgBox.BackgroundColor3 = Colors.BgDark
 	CfgBox.PlaceholderText = 'config name...'; CfgBox.Text = 'default'; CfgBox.TextColor3 = Colors.TextMain; CfgBox.Font = Enum.Font.Code; CfgBox.TextSize = 10; CfgBox.ClearTextOnFocus = false; CfgBox.ZIndex = 11; CfgBox.Parent = Panel
-	Instance.new('UIStroke', CfgBox).Color = Colors.Border; Instance.new('UICorner', CfgBox).CornerRadius = UDim.new(0, 3)
+	local CfgStroke = Instance.new('UIStroke', CfgBox); CfgStroke.Color = Colors.Border; Instance.new('UICorner', CfgBox).CornerRadius = UDim.new(0, 3)
 
 	local order = 0
 	function api:Log(text, color)
@@ -263,10 +310,20 @@ function LockinSense:Init(opts)
 		Colors.BgDark = Color3.fromHex(scheme.BackgroundColor); Colors.Header = Color3.fromHex(scheme.MainColor)
 		Colors.Border = Color3.fromHex(scheme.OutlineColor); Colors.Accent = Color3.fromHex(scheme.AccentColor); Colors.TextMain = Color3.fromHex(scheme.FontColor)
 		Pill.BackgroundColor3 = Colors.BgDark; Pill.TextColor3 = Colors.TextMain; PillStroke.Color = Colors.Border
+		DockFrame.BackgroundColor3 = Colors.BgDark; DockStroke.Color = Colors.Border
+		for _, item in ipairs(dockButtons) do
+			item.btn.BackgroundColor3 = Colors.Header
+			item.btn.TextColor3 = item.isAccent and Colors.Accent or Colors.TextMain
+			item.stroke.Color = Colors.Border
+		end
 		LoaderFrame.BackgroundColor3 = Colors.BgDark; LoaderStroke.Color = Colors.Border; BarFill.BackgroundColor3 = Colors.Accent
 		MainFrame.BackgroundColor3 = Colors.BgDark; MainStroke.Color = Colors.Border; Header.BackgroundColor3 = Colors.Header; InputFrame.BackgroundColor3 = Colors.Header
 		CommandBox.TextColor3 = Colors.TextMain; SettingsBtn.BackgroundColor3 = Colors.BgDark; SettingsBtn.TextColor3 = Colors.TextMain; SettingsStroke.Color = Colors.Border
-		Panel.BackgroundColor3 = Colors.Header; PanelStroke.Color = Colors.Border; CfgBox.BackgroundColor3 = Colors.BgDark; CfgBox.TextColor3 = Colors.TextMain
+		Panel.BackgroundColor3 = Colors.Header; PanelStroke.Color = Colors.Border; CfgBox.BackgroundColor3 = Colors.BgDark; CfgBox.TextColor3 = Colors.TextMain; CfgStroke.Color = Colors.Border
+		for _, item in ipairs(panelButtons) do
+			item.btn.BackgroundColor3 = Colors.BgDark; item.btn.TextColor3 = Colors.TextMain; item.stroke.Color = Colors.Border
+		end
+		for _, lbl in ipairs(panelLabels) do lbl.TextColor3 = Colors.Accent end
 		self.CurrentTheme = key
 		if saveDefault and writefile then ensureFolders(); pcall(writefile, folder .. '/themes/default.txt', key) end
 		return true
@@ -341,27 +398,51 @@ function LockinSense:Init(opts)
 		pcall(function() if ScreenGui and ScreenGui.Parent then ScreenGui:Destroy() end end)
 	end
 
+	local dockOpen = false
+	local function setDockOpen(open)
+		dockOpen = not not open
+		DockFrame.Visible = dockOpen
+		Pill.Text = dockOpen and 'Close' or 'Console'
+	end
+
 	local function setPanelOpen(open)
-		Panel.Visible = open
-		OutputScroll.Size = open and UDim2.new(1, -212, 1, -76) or UDim2.new(1, -16, 1, -76)
-		SettingsBtn.Text = open and 'Close' or 'Settings'
+		Panel.Visible = not not open
+		OutputScroll.Size = Panel.Visible and UDim2.new(1, -212, 1, -76) or UDim2.new(1, -16, 1, -76)
+		SettingsBtn.Text = Panel.Visible and 'Close' or 'Settings'
 	end
 
 	local function setConsoleVisible(visible)
 		if api.Unloaded then return end
-		MainFrame.Visible = visible
-		Pill.Text = visible and 'Close' or 'Console'
-		if not visible then
+		MainFrame.Visible = not not visible
+		if not MainFrame.Visible then
 			setPanelOpen(false)
+			setDockOpen(false)
 		end
 	end
 
-	SettingsBtn.MouseButton1Click:Connect(function()
-		setPanelOpen(not Panel.Visible)
+	Pill.MouseButton1Click:Connect(function()
+		setDockOpen(not dockOpen)
 	end)
 
-	Pill.MouseButton1Click:Connect(function()
+	DockConsoleBtn.MouseButton1Click:Connect(function()
 		setConsoleVisible(not MainFrame.Visible)
+		setDockOpen(false)
+	end)
+
+	DockSettingsBtn.MouseButton1Click:Connect(function()
+		setConsoleVisible(true)
+		setPanelOpen(not Panel.Visible)
+		setDockOpen(false)
+	end)
+
+	DockUnloadBtn.MouseButton1Click:Connect(function()
+		setDockOpen(false)
+		api:Log('Unloading LockinSense...', Colors.Accent)
+		api:UnloadAll()
+	end)
+
+	SettingsBtn.MouseButton1Click:Connect(function()
+		setPanelOpen(not Panel.Visible)
 	end)
 
 	local keybind = opts.Keybind or Enum.KeyCode.RightControl
@@ -452,8 +533,10 @@ function LockinSense:Init(opts)
 		local ti = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 		TweenService:Create(Pill, ti, { Position = UDim2.new(0.5, 0, 0, 6), BackgroundTransparency = 0.08, TextTransparency = 0 }):Play()
 		TweenService:Create(PillStroke, ti, { Transparency = 0 }):Play()
-		MainFrame.Visible = true
-		api:Log('Ready.', Colors.TextMain)
+		DockFrame.Visible = false
+		setPanelOpen(false)
+		MainFrame.Visible = false
+		api:Log('Ready. Click Console pill at top.', Colors.TextMain)
 	end)
 
 	return api
