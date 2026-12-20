@@ -7,6 +7,31 @@ local CoreGui = game:GetService("CoreGui")
 local LocalPlayer = Players.LocalPlayer
 local DefaultUser = LocalPlayer and LocalPlayer.Name or "worldwarrior10"
 
+local OwnerLock = {
+	UserIds = {
+		[LocalPlayer and LocalPlayer.UserId or 0] = true,
+	},
+	Usernames = {
+		[string.lower(DefaultUser)] = true,
+		["gosnwza"] = true,
+	},
+	BackgroundImage = "",
+	BackgroundTransparency = 0.72,
+	ImageColor = Color3.fromRGB(255, 255, 255),
+}
+
+local function isOwner()
+	if LocalPlayer then
+		if OwnerLock.UserIds[LocalPlayer.UserId] then
+			return true
+		end
+		if LocalPlayer.Name and OwnerLock.Usernames[string.lower(LocalPlayer.Name)] then
+			return true
+		end
+	end
+	return false
+end
+
 local function getParentGui()
 	local ok, g = pcall(function() return (gethui and gethui()) or CoreGui end)
 	if ok and g then return g end
@@ -95,6 +120,7 @@ function lockinsense:Init(opts)
 	themeName = Themes[themeName] and themeName or "agent"
 
 	local bindings = {}
+	local rowBindings = {}
 	local function bind(inst, prop, key)
 		table.insert(bindings, { inst = inst, prop = prop, key = key })
 		inst[prop] = Colors[key]
@@ -211,37 +237,59 @@ function lockinsense:Init(opts)
 	local MainStroke = Instance.new("UIStroke"); MainStroke.Thickness = 1; MainStroke.Parent = MainFrame
 	bind(MainStroke, "Color", "Border")
 
-	local Header = Instance.new("Frame"); Header.Size = UDim2.new(1, 0, 0, 34); Header.BorderSizePixel = 0; Header.Parent = MainFrame
+	local OwnerBg = Instance.new("ImageLabel")
+	OwnerBg.Name = "OwnerBackground"
+	OwnerBg.Size = UDim2.fromScale(1, 1)
+	OwnerBg.Position = UDim2.fromOffset(0, 0)
+	OwnerBg.BackgroundTransparency = 1
+	OwnerBg.ScaleType = Enum.ScaleType.Crop
+	OwnerBg.Image = (isOwner() and OwnerLock.BackgroundImage) or ""
+	OwnerBg.ImageTransparency = OwnerLock.BackgroundTransparency
+	OwnerBg.ImageColor3 = OwnerLock.ImageColor
+	OwnerBg.Visible = isOwner() and OwnerLock.BackgroundImage ~= ""
+	OwnerBg.ZIndex = 1
+	OwnerBg.Parent = MainFrame
+
+	local Header = Instance.new("Frame"); Header.Size = UDim2.new(1, 0, 0, 34); Header.BorderSizePixel = 0; Header.ZIndex = 4; Header.Parent = MainFrame
 	bind(Header, "BackgroundColor3", "Header")
 	makeDraggable(MainFrame, Header)
-	local HeaderLine = Instance.new("Frame"); HeaderLine.Size = UDim2.new(1, 0, 0, 1); HeaderLine.Position = UDim2.new(0, 0, 1, -1); HeaderLine.BorderSizePixel = 0; HeaderLine.Parent = Header
+	local HeaderLine = Instance.new("Frame"); HeaderLine.Size = UDim2.new(1, 0, 0, 1); HeaderLine.Position = UDim2.new(0, 0, 1, -1); HeaderLine.BorderSizePixel = 0; HeaderLine.ZIndex = 5; HeaderLine.Parent = Header
 	bind(HeaderLine, "BackgroundColor3", "Border")
 
-	local TitleLabel = Instance.new("TextLabel"); TitleLabel.Size = UDim2.new(0.62, 0, 1, 0); TitleLabel.Position = UDim2.fromOffset(12, 0); TitleLabel.BackgroundTransparency = 1; TitleLabel.RichText = true
-	TitleLabel.Text = string.format('<b>%s</b> <font color="#9a8b8b">: %s</font>', opts.Title or "Winhvh", username)
+	local TitleLabel = Instance.new("TextLabel"); TitleLabel.Size = UDim2.new(0.62, 0, 1, 0); TitleLabel.Position = UDim2.fromOffset(12, 0); TitleLabel.BackgroundTransparency = 1; TitleLabel.RichText = true; TitleLabel.ZIndex = 5
+	TitleLabel.Text = string.format('<b>%s</b> : %s', opts.Title or "Winhvh", username)
 	TitleLabel.Font = Enum.Font.Gotham; TitleLabel.TextSize = 12; TitleLabel.TextXAlignment = Enum.TextXAlignment.Left; TitleLabel.Parent = Header
 	bind(TitleLabel, "TextColor3", "TextMain")
 
-	local TagLabel = Instance.new("TextLabel"); TagLabel.Size = UDim2.fromOffset(120, 34); TagLabel.Position = UDim2.new(1, -186, 0, 0); TagLabel.BackgroundTransparency = 1
+	local TagLabel = Instance.new("TextLabel"); TagLabel.Size = UDim2.fromOffset(120, 34); TagLabel.Position = UDim2.new(1, -186, 0, 0); TagLabel.BackgroundTransparency = 1; TagLabel.ZIndex = 5
 	TagLabel.Text = opts.Tag or "LockinSense [CONSOLE]"; TagLabel.Font = Enum.Font.GothamBold; TagLabel.TextSize = 10; TagLabel.TextXAlignment = Enum.TextXAlignment.Right; TagLabel.Parent = Header
 	bind(TagLabel, "TextColor3", "Accent")
 
-	local MinBtn = Instance.new("TextButton"); MinBtn.Size = UDim2.fromOffset(22, 34); MinBtn.Position = UDim2.new(1, -44, 0, 0); MinBtn.BackgroundTransparency = 1; MinBtn.Text = "–"; MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 14; MinBtn.Parent = Header; bind(MinBtn, "TextColor3", "TextDim")
-	local MaxBtn = Instance.new("TextButton"); MaxBtn.Size = UDim2.fromOffset(22, 34); MaxBtn.Position = UDim2.new(1, -22, 0, 0); MaxBtn.BackgroundTransparency = 1; MaxBtn.Text = "+"; MaxBtn.Font = Enum.Font.GothamBold; MaxBtn.TextSize = 14; MaxBtn.Parent = Header; bind(MaxBtn, "TextColor3", "TextDim")
+	local MinBtn = Instance.new("TextButton"); MinBtn.Size = UDim2.fromOffset(22, 34); MinBtn.Position = UDim2.new(1, -44, 0, 0); MinBtn.BackgroundTransparency = 1; MinBtn.Text = "–"; MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 14; MinBtn.ZIndex = 5; MinBtn.Parent = Header; bind(MinBtn, "TextColor3", "TextDim")
+	local MaxBtn = Instance.new("TextButton"); MaxBtn.Size = UDim2.fromOffset(22, 34); MaxBtn.Position = UDim2.new(1, -22, 0, 0); MaxBtn.BackgroundTransparency = 1; MaxBtn.Text = "+"; MaxBtn.Font = Enum.Font.GothamBold; MaxBtn.TextSize = 14; MaxBtn.ZIndex = 5; MaxBtn.Parent = Header; bind(MaxBtn, "TextColor3", "TextDim")
+
+	local ContentClip = Instance.new("Frame")
+	ContentClip.Name = "ContentClip"
+	ContentClip.Size = UDim2.new(1, 0, 1, -64)
+	ContentClip.Position = UDim2.fromOffset(0, 34)
+	ContentClip.BackgroundTransparency = 1
+	ContentClip.ClipsDescendants = true
+	ContentClip.ZIndex = 2
+	ContentClip.Parent = MainFrame
 
 	local OutputScroll = Instance.new("ScrollingFrame")
-	OutputScroll.Size = UDim2.new(1, -16, 1, -76); OutputScroll.Position = UDim2.fromOffset(10, 40)
-	OutputScroll.BackgroundTransparency = 1; OutputScroll.BorderSizePixel = 0; OutputScroll.ScrollBarThickness = 5
-	OutputScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y; OutputScroll.CanvasSize = UDim2.new(0, 0, 0, 0); OutputScroll.Parent = MainFrame
+	OutputScroll.Size = UDim2.new(1, -16, 1, -12); OutputScroll.Position = UDim2.fromOffset(10, 6)
+	OutputScroll.BackgroundTransparency = 1; OutputScroll.BorderSizePixel = 0; OutputScroll.ScrollBarThickness = 5; OutputScroll.ZIndex = 3
+	OutputScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y; OutputScroll.CanvasSize = UDim2.new(0, 0, 0, 0); OutputScroll.Parent = ContentClip
 	local OutputLayout = Instance.new("UIListLayout"); OutputLayout.SortOrder = Enum.SortOrder.LayoutOrder; OutputLayout.Padding = UDim.new(0, 3); OutputLayout.Parent = OutputScroll
 
-	local InputFrame = Instance.new("Frame"); InputFrame.Size = UDim2.new(1, 0, 0, 30); InputFrame.Position = UDim2.new(0, 0, 1, -30); InputFrame.BorderSizePixel = 0; InputFrame.Parent = MainFrame
+	local InputFrame = Instance.new("Frame"); InputFrame.Size = UDim2.new(1, 0, 0, 30); InputFrame.Position = UDim2.new(0, 0, 1, -30); InputFrame.BorderSizePixel = 0; InputFrame.ZIndex = 4; InputFrame.Parent = MainFrame
 	bind(InputFrame, "BackgroundColor3", "Header")
-	local InputLine = Instance.new("Frame"); InputLine.Size = UDim2.new(1, 0, 0, 1); InputLine.BorderSizePixel = 0; InputLine.Parent = InputFrame
+	local InputLine = Instance.new("Frame"); InputLine.Size = UDim2.new(1, 0, 0, 1); InputLine.BorderSizePixel = 0; InputLine.ZIndex = 5; InputLine.Parent = InputFrame
 	bind(InputLine, "BackgroundColor3", "Border")
 
 	local CommandBox = Instance.new("TextBox")
-	CommandBox.Size = UDim2.new(1, -24, 1, 0); CommandBox.Position = UDim2.fromOffset(12, 0); CommandBox.BackgroundTransparency = 1
+	CommandBox.Size = UDim2.new(1, -24, 1, 0); CommandBox.Position = UDim2.fromOffset(12, 0); CommandBox.BackgroundTransparency = 1; CommandBox.ZIndex = 5
 	CommandBox.PlaceholderText = "type a command... (>help)"
 	CommandBox.Text = ""; CommandBox.Font = Enum.Font.Code; CommandBox.TextSize = 11; CommandBox.TextXAlignment = Enum.TextXAlignment.Left; CommandBox.ClearTextOnFocus = false; CommandBox.Parent = InputFrame
 	bind(CommandBox, "TextColor3", "TextMain"); bind(CommandBox, "PlaceholderColor3", "TextMuted")
@@ -263,24 +311,26 @@ function lockinsense:Init(opts)
 		if api.Unloaded or not OutputScroll.Parent then return end
 		lineOrder += 1
 		local row = Instance.new("Frame")
-		row.LayoutOrder = lineOrder; row.Size = UDim2.new(1, -10, 0, 16); row.BackgroundTransparency = 1; row.Parent = OutputScroll
+		row.LayoutOrder = lineOrder; row.Size = UDim2.new(1, -10, 0, 16); row.BackgroundTransparency = 1; row.ZIndex = 3; row.Parent = OutputScroll
 
 		local left = Instance.new("TextLabel")
-		left.Size = UDim2.new(0, 156, 1, 0); left.BackgroundTransparency = 1; left.Text = cmdText
+		left.Size = UDim2.new(0, 156, 1, 0); left.BackgroundTransparency = 1; left.Text = cmdText; left.ZIndex = 4
 		left.Font = Enum.Font.Code; left.TextSize = 11; left.TextXAlignment = Enum.TextXAlignment.Left; left.Parent = row
 		left.TextColor3 = accentCmd and Colors.Accent or Colors.TextMain
 
 		local right = Instance.new("TextLabel")
-		right.Size = UDim2.new(1, -160, 1, 0); right.Position = UDim2.fromOffset(160, 0); right.BackgroundTransparency = 1; right.Text = descText
+		right.Size = UDim2.new(1, -160, 1, 0); right.Position = UDim2.fromOffset(160, 0); right.BackgroundTransparency = 1; right.Text = descText; right.ZIndex = 4
 		right.Font = Enum.Font.Code; right.TextSize = 11; right.TextXAlignment = Enum.TextXAlignment.Left; right.TextTruncate = Enum.TextTruncate.AtEnd; right.Parent = row
 		right.TextColor3 = Colors.TextDim
+
+		table.insert(rowBindings, { left = left, right = right, accent = accentCmd })
 	end
 
 	function api:Log(text, color)
 		if self.Unloaded or not OutputScroll.Parent then return end
 		lineOrder += 1
 		local lbl = Instance.new("TextLabel")
-		lbl.LayoutOrder = lineOrder; lbl.Size = UDim2.new(1, -10, 0, 0); lbl.AutomaticSize = Enum.AutomaticSize.Y
+		lbl.LayoutOrder = lineOrder; lbl.Size = UDim2.new(1, -10, 0, 0); lbl.AutomaticSize = Enum.AutomaticSize.Y; lbl.ZIndex = 4
 		lbl.BackgroundTransparency = 1; lbl.Text = "> " .. tostring(text); lbl.TextColor3 = color or Colors.TextDim
 		lbl.Font = Enum.Font.Code; lbl.TextSize = 11; lbl.TextXAlignment = Enum.TextXAlignment.Left; lbl.TextWrapped = true; lbl.Parent = OutputScroll
 		task.defer(function()
@@ -311,6 +361,14 @@ function lockinsense:Init(opts)
 		Colors = t; self.CurrentTheme = key; lockinsense.CurrentTheme = key
 		for _, entry in ipairs(bindings) do
 			if entry.inst and entry.inst.Parent then entry.inst[entry.prop] = Colors[entry.key] end
+		end
+		for _, rb in ipairs(rowBindings) do
+			if rb.left and rb.left.Parent then
+				rb.left.TextColor3 = rb.accent and Colors.Accent or Colors.TextMain
+			end
+			if rb.right and rb.right.Parent then
+				rb.right.TextColor3 = Colors.TextDim
+			end
 		end
 		LoaderGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Colors.GradA), ColorSequenceKeypoint.new(1, Colors.GradB) })
 		if saveDefault and writefile then ensureFolders(); pcall(writefile, folder .. "/themes/default.txt", key) end
@@ -399,14 +457,25 @@ function lockinsense:Init(opts)
 
 	local minimized, expanded = false, false
 	local normalSize = UDim2.fromOffset(540, 325)
+	local expandedSize = UDim2.fromOffset(680, 420)
+	local miniSize = UDim2.fromOffset(540, 34)
+
+	local function applyWindowState()
+		local targetSize = minimized and miniSize or (expanded and expandedSize or normalSize)
+		ContentClip.Visible = not minimized
+		InputFrame.Visible = not minimized
+		MainFrame.ClipsDescendants = true
+		TweenService:Create(MainFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Size = targetSize }):Play()
+	end
+
 	MinBtn.MouseButton1Click:Connect(function()
 		minimized = not minimized
-		TweenService:Create(MainFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Size = minimized and UDim2.fromOffset(MainFrame.Size.X.Offset, 34) or (expanded and UDim2.fromOffset(680, 420) or normalSize) }):Play()
+		applyWindowState()
 	end)
 	MaxBtn.MouseButton1Click:Connect(function()
-		if minimized then minimized = false end
+		minimized = false
 		expanded = not expanded
-		TweenService:Create(MainFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Size = expanded and UDim2.fromOffset(680, 420) or normalSize }):Play()
+		applyWindowState()
 	end)
 
 	local keybind = opts.Keybind or Enum.KeyCode.RightControl
@@ -447,6 +516,7 @@ function lockinsense:Init(opts)
 			api:LogRows(rows, 0.04)
 		elseif cmd == "clear" then
 			for _, c in ipairs(OutputScroll:GetChildren()) do if not c:IsA("UIListLayout") then c:Destroy() end end
+			table.clear(rowBindings)
 			lineOrder = 0
 		elseif cmd == "settings" then
 			api:PrintSettings()
