@@ -165,7 +165,6 @@ local function detectArmor(player, char)
     local foundParts = {}
     local armorPct = nil
 
-    -- Check DataFolder / BodyEffects / stats common in Da Hood & remakes
     for _, folderName in ipairs({ "DataFolder", "BodyEffects", "Stats", "Values" }) do
         local container = player:FindFirstChild(folderName) or char:FindFirstChild(folderName)
         if container then
@@ -183,7 +182,6 @@ local function detectArmor(player, char)
         end
     end
 
-    -- Check character accessories / models / parts for armor gear
     for _, d in ipairs(char:GetDescendants()) do
         if isArmorInstance(d) then
             if d:IsA("BasePart") then
