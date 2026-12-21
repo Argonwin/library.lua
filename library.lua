@@ -223,7 +223,7 @@ function lockinsense:Init(opts)
 	local BarBg = Instance.new("Frame"); BarBg.Size = UDim2.new(1, -44, 0, 3); BarBg.Position = UDim2.fromOffset(22, 128); BarBg.BackgroundColor3 = Color3.fromRGB(45, 28, 28); BarBg.BorderSizePixel = 0; BarBg.Parent = LoaderFrame
 	local BarFill = Instance.new("Frame"); BarFill.Size = UDim2.new(0, 0, 1, 0); BarFill.BorderSizePixel = 0; BarFill.Parent = BarBg
 	bind(BarFill, "BackgroundColor3", "Accent")
-	local CreditLbl = Instance.new("TextLabel"); CreditLbl.Size = UDim2.new(1, -24, 0, 14); CreditLbl.Position = UDim2.new(0, 12, 1, -18); CreditLbl.BackgroundTransparency = 1; CreditLbl.Text = opts.Credit or "created by @chromemyheart"; CreditLbl.Font = Enum.Font.Gotham; CreditLbl.TextSize = 9; CreditLbl.TextXAlignment = Enum.TextXAlignment.Right; CreditLbl.Parent = LoaderFrame
+	local CreditLbl = Instance.new("TextLabel"); CreditLbl.Size = UDim2.new(1, -24, 0, 14); CreditLbl.Position = UDim2.new(0, 12, 1, -18); CreditLbl.BackgroundTransparency = 1; CreditLbl.Text = opts.Credit or "created by hxdwp"; CreditLbl.Font = Enum.Font.Gotham; CreditLbl.TextSize = 9; CreditLbl.TextXAlignment = Enum.TextXAlignment.Right; CreditLbl.Parent = LoaderFrame
 	bind(CreditLbl, "TextColor3", "TextMuted")
 
 	local TopDock = Instance.new("Frame")
@@ -357,9 +357,25 @@ function lockinsense:Init(opts)
 		Threads = {},
 		Themes = Themes,
 		CurrentTheme = themeName,
-		Credits = opts.Credits or { opts.Title or "LockinSense", opts.Credit or "created by @chromemyheart" },
+		Credits = opts.Credits or { opts.Title or "LockinSense", opts.Credit or "created by hxdwp" },
 		Unloaded = false,
 	}
+
+	function api:RegisterCleanup(fn) if type(fn) == "function" then table.insert(self.Cleanups, fn) end end
+	function api:RegisterConnection(c) if c and typeof(c) == "RBXScriptConnection" then table.insert(self.Connections, c) end end
+	function api:RegisterThread(t) if t then table.insert(self.Threads, t) end end
+
+	function api:UnloadAll()
+		if self.Unloaded then return end
+		self.Unloaded = true
+		for i = #self.Cleanups, 1, -1 do pcall(self.Cleanups[i]) end
+		table.clear(self.Cleanups)
+		for _, c in ipairs(self.Connections) do pcall(function() c:Disconnect() end) end
+		table.clear(self.Connections)
+		for _, t in ipairs(self.Threads) do pcall(task.cancel, t) end
+		table.clear(self.Threads)
+		pcall(function() if ScreenGui and ScreenGui.Parent then ScreenGui:Destroy() end end)
+	end
 
 	do
 		local dragging, dragInput, dragStart, startPos, startOffset
@@ -541,22 +557,6 @@ function lockinsense:Init(opts)
 			{ ">mascot",       "- toggle / mode / reset mascot" },
 			{ ">credits",      "- " .. table.concat(self.Credits, " | ") },
 		}, 0.04)
-	end
-
-	function api:RegisterCleanup(fn) if type(fn) == "function" then table.insert(self.Cleanups, fn) end end
-	function api:RegisterConnection(c) if c and typeof(c) == "RBXScriptConnection" then table.insert(self.Connections, c) end end
-	function api:RegisterThread(t) if t then table.insert(self.Threads, t) end end
-
-	function api:UnloadAll()
-		if self.Unloaded then return end
-		self.Unloaded = true
-		for i = #self.Cleanups, 1, -1 do pcall(self.Cleanups[i]) end
-		table.clear(self.Cleanups)
-		for _, c in ipairs(self.Connections) do pcall(function() c:Disconnect() end) end
-		table.clear(self.Connections)
-		for _, t in ipairs(self.Threads) do pcall(task.cancel, t) end
-		table.clear(self.Threads)
-		pcall(function() if ScreenGui and ScreenGui.Parent then ScreenGui:Destroy() end end)
 	end
 
 	local function setDockOpen(open)
