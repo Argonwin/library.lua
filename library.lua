@@ -17,12 +17,12 @@ local OwnerLock = {
 	},
 	MascotUrl = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/mascot.png",
 	MascotFile = "mascot.png",
-	MascotMode = "attached",
-	MascotSize = UDim2.fromOffset(145, 195),
-	MascotOffset = Vector2.new(-28, -110),
+	MascotMode = "background",
+	MascotSize = UDim2.new(1, 0, 1, 0),
+	MascotOffset = Vector2.new(0, 0),
 	CornerAnchor = Vector2.new(0, 1),
 	CornerPosition = UDim2.new(0, 16, 1, -16),
-	MascotTransparency = 0.04,
+	MascotTransparency = 0.78,
 	MascotEnabled = true,
 }
 
@@ -316,19 +316,30 @@ function lockinsense:Init(opts)
 	local ownerAsset = (type(opts.MascotAsset) == "string" and opts.MascotAsset ~= "" and opts.MascotAsset) or downloadedAsset
 	local mascotAllowed = isOwner() and ownerAsset ~= ""
 	local mascotEnabled = mascotAllowed and OwnerLock.MascotEnabled
-	local mascotMode = (string.lower(tostring(OwnerLock.MascotMode or "attached")) == "corner") and "corner" or "attached"
+	local mascotMode = string.lower(tostring(OwnerLock.MascotMode or "background"))
+	if mascotMode ~= "background" and mascotMode ~= "corner" and mascotMode ~= "attached" then
+		mascotMode = "background"
+	end
 	local mascotOffset = OwnerLock.MascotOffset
+	local mascotAlpha = math.clamp(tonumber(OwnerLock.MascotTransparency) or 0.78, 0, 1)
 
 	local MascotFrame = Instance.new("ImageLabel")
 	MascotFrame.Name = "OwnerMascot"
-	MascotFrame.Size = OwnerLock.MascotSize
 	MascotFrame.BackgroundTransparency = 1
-	MascotFrame.ScaleType = Enum.ScaleType.Fit
+	MascotFrame.ScaleType = Enum.ScaleType.Crop
 	MascotFrame.Image = mascotAllowed and ownerAsset or ""
-	MascotFrame.ImageTransparency = OwnerLock.MascotTransparency
+	MascotFrame.ImageColor3 = Color3.new(1, 1, 1)
+	MascotFrame.ImageTransparency = mascotAlpha
 	MascotFrame.Visible = false
-	MascotFrame.ZIndex = 16
-	MascotFrame.Parent = ScreenGui
+
+	local MascotShade = Instance.new("UIGradient")
+	MascotShade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.35),
+		NumberSequenceKeypoint.new(0.65, 0.72),
+		NumberSequenceKeypoint.new(1, 0.92),
+	})
+	MascotShade.Rotation = 90
+	MascotShade.Parent = MascotFrame
 
 	local syncingMascot = false
 	local function syncMascot()
@@ -337,15 +348,39 @@ function lockinsense:Init(opts)
 			return
 		end
 		syncingMascot = true
-		if mascotMode == "corner" then
+		if mascotMode == "background" then
+			MascotFrame.Parent = ContentClip
+			MascotFrame.AnchorPoint = Vector2.new(0, 0)
+			MascotFrame.Position = UDim2.fromOffset(0, 0)
+			MascotFrame.Size = UDim2.fromScale(1, 1)
+			MascotFrame.ScaleType = Enum.ScaleType.Crop
+			MascotFrame.ImageTransparency = mascotAlpha
+			MascotFrame.ZIndex = 6
+			MascotShade.Enabled = true
+			MascotFrame.Visible = MainFrame.Visible and mascotEnabled
+		elseif mascotMode == "corner" then
+			MascotFrame.Parent = ScreenGui
 			MascotFrame.AnchorPoint = OwnerLock.CornerAnchor
 			MascotFrame.Position = OwnerLock.CornerPosition
+			MascotFrame.Size = UDim2.fromOffset(145, 195)
+			MascotFrame.ScaleType = Enum.ScaleType.Fit
+			MascotFrame.ImageTransparency = 0.04
+			MascotFrame.ZIndex = 16
+			MascotShade.Enabled = false
+			MascotFrame.Visible = MainFrame.Visible and mascotEnabled
 		else
+			MascotFrame.Parent = ScreenGui
 			local absPos = MainFrame.AbsolutePosition
+			local absSize = MainFrame.AbsoluteSize
 			MascotFrame.AnchorPoint = Vector2.new(0, 0)
-			MascotFrame.Position = UDim2.fromOffset(absPos.X + mascotOffset.X, absPos.Y + mascotOffset.Y)
+			MascotFrame.Position = UDim2.fromOffset(absPos.X + absSize.X - 135 + mascotOffset.X, absPos.Y - 165 + mascotOffset.Y)
+			MascotFrame.Size = UDim2.fromOffset(145, 195)
+			MascotFrame.ScaleType = Enum.ScaleType.Fit
+			MascotFrame.ImageTransparency = 0.04
+			MascotFrame.ZIndex = 16
+			MascotShade.Enabled = false
+			MascotFrame.Visible = MainFrame.Visible and mascotEnabled
 		end
-		MascotFrame.Visible = MainFrame.Visible and mascotEnabled
 		syncingMascot = false
 	end
 
@@ -381,7 +416,7 @@ function lockinsense:Init(opts)
 		local dragging, dragInput, dragStart, startPos, startOffset
 		MascotFrame.Active = true
 		MascotFrame.InputBegan:Connect(function(input)
-			if not mascotAllowed then return end
+			if not mascotAllowed or mascotMode == "background" then return end
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				dragging = true; dragStart = input.Position; startPos = MascotFrame.Position; startOffset = mascotOffset
 				input.Changed:Connect(function()
@@ -421,8 +456,17 @@ function lockinsense:Init(opts)
 	function api:SetMascotMode(mode)
 		if not mascotAllowed then return false end
 		local m = string.lower(tostring(mode or ""))
-		if m ~= "attached" and m ~= "corner" then return false end
+		if m ~= "background" and m ~= "attached" and m ~= "corner" then return false end
 		mascotMode = m
+		syncMascot()
+		return true
+	end
+
+	function api:SetMascotAlpha(alpha)
+		if not mascotAllowed then return false end
+		local n = tonumber(alpha)
+		if not n then return false end
+		mascotAlpha = math.clamp(n, 0, 1)
 		syncMascot()
 		return true
 	end
@@ -554,7 +598,7 @@ function lockinsense:Init(opts)
 			{ ">load <cfg>",   "- load config file" },
 			{ ">del <cfg>",    "- delete config file" },
 			{ ">list cfg",     "- list saved configs" },
-			{ ">mascot",       "- toggle / mode / reset mascot" },
+			{ ">mascot",       "- background / attached / corner / alpha" },
 			{ ">credits",      "- " .. table.concat(self.Credits, " | ") },
 		}, 0.04)
 	end
@@ -623,7 +667,7 @@ function lockinsense:Init(opts)
 				{ ">save <cfg>",    "- Save config", true },
 				{ ">load <cfg>",    "- Load config", true },
 				{ ">del <cfg>",     "- Delete config", true },
-				{ ">mascot",        "- Toggle / mode / reset mascot", true },
+				{ ">mascot",        "- background / attached / corner / alpha", true },
 				{ ">unload",        "- Unload console & cleanup", true },
 			}
 			for name in pairs(api.Commands) do
@@ -680,8 +724,10 @@ function lockinsense:Init(opts)
 				api:Log(api:SetMascotEnabled(false) and "Mascot hidden." or "Owner locked.", Colors.Accent)
 			elseif sub == "on" then
 				api:Log(api:SetMascotEnabled(true) and "Mascot shown." or "Owner locked.", Colors.Accent)
-			elseif sub == "mode" and (parts[3] == "attached" or parts[3] == "corner") then
+			elseif sub == "mode" and (parts[3] == "background" or parts[3] == "attached" or parts[3] == "corner") then
 				api:Log(api:SetMascotMode(parts[3]) and ("Mascot mode -> " .. parts[3]) or "Owner locked.", Colors.Accent)
+			elseif sub == "alpha" and parts[3] then
+				api:Log(api:SetMascotAlpha(parts[3]) and ("Mascot alpha -> " .. tostring(mascotAlpha)) or "Owner locked.", Colors.Accent)
 			elseif sub == "reset" then
 				api:Log(api:ResetMascot() and "Mascot position reset." or "Owner locked.", Colors.TextMain)
 			else
