@@ -22,7 +22,7 @@ local OwnerLock = {
 	MascotOffset = Vector2.new(0, 0),
 	CornerAnchor = Vector2.new(0, 1),
 	CornerPosition = UDim2.new(0, 16, 1, -16),
-	MascotTransparency = 0.78,
+	MascotTransparency = 0.52,
 	MascotEnabled = true,
 }
 
@@ -321,12 +321,12 @@ function lockinsense:Init(opts)
 		mascotMode = "background"
 	end
 	local mascotOffset = OwnerLock.MascotOffset
-	local mascotAlpha = math.clamp(tonumber(OwnerLock.MascotTransparency) or 0.78, 0, 1)
+	local mascotAlpha = math.clamp(tonumber(OwnerLock.MascotTransparency) or 0.52, 0, 1)
 
 	local MascotFrame = Instance.new("ImageLabel")
 	MascotFrame.Name = "OwnerMascot"
 	MascotFrame.BackgroundTransparency = 1
-	MascotFrame.ScaleType = Enum.ScaleType.Crop
+	MascotFrame.ScaleType = Enum.ScaleType.Fit
 	MascotFrame.Image = mascotAllowed and ownerAsset or ""
 	MascotFrame.ImageColor3 = Color3.new(1, 1, 1)
 	MascotFrame.ImageTransparency = mascotAlpha
@@ -334,9 +334,9 @@ function lockinsense:Init(opts)
 
 	local MascotShade = Instance.new("UIGradient")
 	MascotShade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.35),
-		NumberSequenceKeypoint.new(0.65, 0.72),
-		NumberSequenceKeypoint.new(1, 0.92),
+		NumberSequenceKeypoint.new(0, 0.08),
+		NumberSequenceKeypoint.new(0.75, 0.25),
+		NumberSequenceKeypoint.new(1, 0.55),
 	})
 	MascotShade.Rotation = 90
 	MascotShade.Parent = MascotFrame
@@ -350,10 +350,10 @@ function lockinsense:Init(opts)
 		syncingMascot = true
 		if mascotMode == "background" then
 			MascotFrame.Parent = ContentClip
-			MascotFrame.AnchorPoint = Vector2.new(0, 0)
-			MascotFrame.Position = UDim2.fromOffset(0, 0)
-			MascotFrame.Size = UDim2.fromScale(1, 1)
-			MascotFrame.ScaleType = Enum.ScaleType.Crop
+			MascotFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+			MascotFrame.Position = UDim2.fromScale(0.5, 0.5)
+			MascotFrame.Size = UDim2.new(0.72, 0, 0.88, 0)
+			MascotFrame.ScaleType = Enum.ScaleType.Fit
 			MascotFrame.ImageTransparency = mascotAlpha
 			MascotFrame.ZIndex = 6
 			MascotShade.Enabled = true
