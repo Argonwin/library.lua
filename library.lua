@@ -15,9 +15,15 @@ local OwnerLock = {
 		[string.lower(DefaultUser)] = true,
 		["gosnwza"] = true,
 	},
-	BackgroundImage = "",
-	BackgroundTransparency = 0.72,
-	ImageColor = Color3.fromRGB(255, 255, 255),
+	MascotUrl = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/mascot.png",
+	MascotFile = "mascot.png",
+	MascotMode = "attached",
+	MascotSize = UDim2.fromOffset(145, 195),
+	MascotOffset = Vector2.new(-28, -110),
+	CornerAnchor = Vector2.new(0, 1),
+	CornerPosition = UDim2.new(0, 16, 1, -16),
+	MascotTransparency = 0.04,
+	MascotEnabled = true,
 }
 
 local function isOwner()
@@ -30,6 +36,30 @@ local function isOwner()
 		end
 	end
 	return false
+end
+
+local function ensureAsset(folder, fileName, url)
+	if not (makefolder and isfolder and writefile and isfile and getcustomasset) then
+		return ""
+	end
+	local base = tostring(folder or "LockinSenseSettings")
+	local assetsDir = base .. "/assets"
+	local filePath = assetsDir .. "/" .. fileName
+	if not isfolder(base) then pcall(makefolder, base) end
+	if not isfolder(assetsDir) then pcall(makefolder, assetsDir) end
+	if not isfile(filePath) then
+		local ok, body = pcall(function() return game:HttpGet(url) end)
+		if ok and type(body) == "string" and #body > 0 then
+			pcall(writefile, filePath, body)
+		end
+	end
+	if isfile(filePath) then
+		local ok, asset = pcall(getcustomasset, filePath)
+		if ok and type(asset) == "string" then
+			return asset
+		end
+	end
+	return ""
 end
 
 local function getParentGui()
@@ -102,7 +132,7 @@ function lockinsense:Init(opts)
 
 	local function ensureFolders()
 		if not makefolder or not isfolder then return end
-		for _, p in ipairs({ folder, folder .. "/configs", folder .. "/themes" }) do
+		for _, p in ipairs({ folder, folder .. "/configs", folder .. "/themes", folder .. "/assets" }) do
 			if not isfolder(p) then pcall(makefolder, p) end
 		end
 	end
@@ -232,41 +262,29 @@ function lockinsense:Init(opts)
 	MainFrame.BorderSizePixel = 0
 	MainFrame.Visible = false
 	MainFrame.ClipsDescendants = true
+	MainFrame.ZIndex = 6
 	MainFrame.Parent = ScreenGui
 	bind(MainFrame, "BackgroundColor3", "BgDark")
 	local MainStroke = Instance.new("UIStroke"); MainStroke.Thickness = 1; MainStroke.Parent = MainFrame
 	bind(MainStroke, "Color", "Border")
 
-	local OwnerBg = Instance.new("ImageLabel")
-	OwnerBg.Name = "OwnerBackground"
-	OwnerBg.Size = UDim2.fromScale(1, 1)
-	OwnerBg.Position = UDim2.fromOffset(0, 0)
-	OwnerBg.BackgroundTransparency = 1
-	OwnerBg.ScaleType = Enum.ScaleType.Crop
-	OwnerBg.Image = (isOwner() and OwnerLock.BackgroundImage) or ""
-	OwnerBg.ImageTransparency = OwnerLock.BackgroundTransparency
-	OwnerBg.ImageColor3 = OwnerLock.ImageColor
-	OwnerBg.Visible = isOwner() and OwnerLock.BackgroundImage ~= ""
-	OwnerBg.ZIndex = 1
-	OwnerBg.Parent = MainFrame
-
-	local Header = Instance.new("Frame"); Header.Size = UDim2.new(1, 0, 0, 34); Header.BorderSizePixel = 0; Header.ZIndex = 4; Header.Parent = MainFrame
+	local Header = Instance.new("Frame"); Header.Size = UDim2.new(1, 0, 0, 34); Header.BorderSizePixel = 0; Header.ZIndex = 8; Header.Parent = MainFrame
 	bind(Header, "BackgroundColor3", "Header")
 	makeDraggable(MainFrame, Header)
-	local HeaderLine = Instance.new("Frame"); HeaderLine.Size = UDim2.new(1, 0, 0, 1); HeaderLine.Position = UDim2.new(0, 0, 1, -1); HeaderLine.BorderSizePixel = 0; HeaderLine.ZIndex = 5; HeaderLine.Parent = Header
+	local HeaderLine = Instance.new("Frame"); HeaderLine.Size = UDim2.new(1, 0, 0, 1); HeaderLine.Position = UDim2.new(0, 0, 1, -1); HeaderLine.BorderSizePixel = 0; HeaderLine.ZIndex = 9; HeaderLine.Parent = Header
 	bind(HeaderLine, "BackgroundColor3", "Border")
 
-	local TitleLabel = Instance.new("TextLabel"); TitleLabel.Size = UDim2.new(0.62, 0, 1, 0); TitleLabel.Position = UDim2.fromOffset(12, 0); TitleLabel.BackgroundTransparency = 1; TitleLabel.RichText = true; TitleLabel.ZIndex = 5
+	local TitleLabel = Instance.new("TextLabel"); TitleLabel.Size = UDim2.new(0.62, 0, 1, 0); TitleLabel.Position = UDim2.fromOffset(12, 0); TitleLabel.BackgroundTransparency = 1; TitleLabel.RichText = true; TitleLabel.ZIndex = 9
 	TitleLabel.Text = string.format('<b>%s</b> : %s', opts.Title or "Winhvh", username)
 	TitleLabel.Font = Enum.Font.Gotham; TitleLabel.TextSize = 12; TitleLabel.TextXAlignment = Enum.TextXAlignment.Left; TitleLabel.Parent = Header
 	bind(TitleLabel, "TextColor3", "TextMain")
 
-	local TagLabel = Instance.new("TextLabel"); TagLabel.Size = UDim2.fromOffset(120, 34); TagLabel.Position = UDim2.new(1, -186, 0, 0); TagLabel.BackgroundTransparency = 1; TagLabel.ZIndex = 5
+	local TagLabel = Instance.new("TextLabel"); TagLabel.Size = UDim2.fromOffset(120, 34); TagLabel.Position = UDim2.new(1, -186, 0, 0); TagLabel.BackgroundTransparency = 1; TagLabel.ZIndex = 9
 	TagLabel.Text = opts.Tag or "LockinSense [CONSOLE]"; TagLabel.Font = Enum.Font.GothamBold; TagLabel.TextSize = 10; TagLabel.TextXAlignment = Enum.TextXAlignment.Right; TagLabel.Parent = Header
 	bind(TagLabel, "TextColor3", "Accent")
 
-	local MinBtn = Instance.new("TextButton"); MinBtn.Size = UDim2.fromOffset(22, 34); MinBtn.Position = UDim2.new(1, -44, 0, 0); MinBtn.BackgroundTransparency = 1; MinBtn.Text = "–"; MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 14; MinBtn.ZIndex = 5; MinBtn.Parent = Header; bind(MinBtn, "TextColor3", "TextDim")
-	local MaxBtn = Instance.new("TextButton"); MaxBtn.Size = UDim2.fromOffset(22, 34); MaxBtn.Position = UDim2.new(1, -22, 0, 0); MaxBtn.BackgroundTransparency = 1; MaxBtn.Text = "+"; MaxBtn.Font = Enum.Font.GothamBold; MaxBtn.TextSize = 14; MaxBtn.ZIndex = 5; MaxBtn.Parent = Header; bind(MaxBtn, "TextColor3", "TextDim")
+	local MinBtn = Instance.new("TextButton"); MinBtn.Size = UDim2.fromOffset(22, 34); MinBtn.Position = UDim2.new(1, -44, 0, 0); MinBtn.BackgroundTransparency = 1; MinBtn.Text = "–"; MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 14; MinBtn.ZIndex = 9; MinBtn.Parent = Header; bind(MinBtn, "TextColor3", "TextDim")
+	local MaxBtn = Instance.new("TextButton"); MaxBtn.Size = UDim2.fromOffset(22, 34); MaxBtn.Position = UDim2.new(1, -22, 0, 0); MaxBtn.BackgroundTransparency = 1; MaxBtn.Text = "+"; MaxBtn.Font = Enum.Font.GothamBold; MaxBtn.TextSize = 14; MaxBtn.ZIndex = 9; MaxBtn.Parent = Header; bind(MaxBtn, "TextColor3", "TextDim")
 
 	local ContentClip = Instance.new("Frame")
 	ContentClip.Name = "ContentClip"
@@ -274,25 +292,62 @@ function lockinsense:Init(opts)
 	ContentClip.Position = UDim2.fromOffset(0, 34)
 	ContentClip.BackgroundTransparency = 1
 	ContentClip.ClipsDescendants = true
-	ContentClip.ZIndex = 2
+	ContentClip.ZIndex = 7
 	ContentClip.Parent = MainFrame
 
 	local OutputScroll = Instance.new("ScrollingFrame")
 	OutputScroll.Size = UDim2.new(1, -16, 1, -12); OutputScroll.Position = UDim2.fromOffset(10, 6)
-	OutputScroll.BackgroundTransparency = 1; OutputScroll.BorderSizePixel = 0; OutputScroll.ScrollBarThickness = 5; OutputScroll.ZIndex = 3
+	OutputScroll.BackgroundTransparency = 1; OutputScroll.BorderSizePixel = 0; OutputScroll.ScrollBarThickness = 5; OutputScroll.ZIndex = 8
 	OutputScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y; OutputScroll.CanvasSize = UDim2.new(0, 0, 0, 0); OutputScroll.Parent = ContentClip
 	local OutputLayout = Instance.new("UIListLayout"); OutputLayout.SortOrder = Enum.SortOrder.LayoutOrder; OutputLayout.Padding = UDim.new(0, 3); OutputLayout.Parent = OutputScroll
 
-	local InputFrame = Instance.new("Frame"); InputFrame.Size = UDim2.new(1, 0, 0, 30); InputFrame.Position = UDim2.new(0, 0, 1, -30); InputFrame.BorderSizePixel = 0; InputFrame.ZIndex = 4; InputFrame.Parent = MainFrame
+	local InputFrame = Instance.new("Frame"); InputFrame.Size = UDim2.new(1, 0, 0, 30); InputFrame.Position = UDim2.new(0, 0, 1, -30); InputFrame.BorderSizePixel = 0; InputFrame.ZIndex = 8; InputFrame.Parent = MainFrame
 	bind(InputFrame, "BackgroundColor3", "Header")
-	local InputLine = Instance.new("Frame"); InputLine.Size = UDim2.new(1, 0, 0, 1); InputLine.BorderSizePixel = 0; InputLine.ZIndex = 5; InputLine.Parent = InputFrame
+	local InputLine = Instance.new("Frame"); InputLine.Size = UDim2.new(1, 0, 0, 1); InputLine.BorderSizePixel = 0; InputLine.ZIndex = 9; InputLine.Parent = InputFrame
 	bind(InputLine, "BackgroundColor3", "Border")
 
 	local CommandBox = Instance.new("TextBox")
-	CommandBox.Size = UDim2.new(1, -24, 1, 0); CommandBox.Position = UDim2.fromOffset(12, 0); CommandBox.BackgroundTransparency = 1; CommandBox.ZIndex = 5
+	CommandBox.Size = UDim2.new(1, -24, 1, 0); CommandBox.Position = UDim2.fromOffset(12, 0); CommandBox.BackgroundTransparency = 1; CommandBox.ZIndex = 9
 	CommandBox.PlaceholderText = "type a command... (>help)"
 	CommandBox.Text = ""; CommandBox.Font = Enum.Font.Code; CommandBox.TextSize = 11; CommandBox.TextXAlignment = Enum.TextXAlignment.Left; CommandBox.ClearTextOnFocus = false; CommandBox.Parent = InputFrame
 	bind(CommandBox, "TextColor3", "TextMain"); bind(CommandBox, "PlaceholderColor3", "TextMuted")
+
+	local downloadedAsset = ensureAsset(folder, OwnerLock.MascotFile, OwnerLock.MascotUrl)
+	local ownerAsset = (type(opts.MascotAsset) == "string" and opts.MascotAsset ~= "" and opts.MascotAsset) or downloadedAsset
+	local mascotAllowed = isOwner() and ownerAsset ~= ""
+	local mascotEnabled = mascotAllowed and OwnerLock.MascotEnabled
+	local mascotMode = (string.lower(tostring(OwnerLock.MascotMode or "attached")) == "corner") and "corner" or "attached"
+	local mascotOffset = OwnerLock.MascotOffset
+
+	local MascotFrame = Instance.new("ImageLabel")
+	MascotFrame.Name = "OwnerMascot"
+	MascotFrame.Size = OwnerLock.MascotSize
+	MascotFrame.BackgroundTransparency = 1
+	MascotFrame.ScaleType = Enum.ScaleType.Fit
+	MascotFrame.Image = mascotAllowed and ownerAsset or ""
+	MascotFrame.ImageTransparency = OwnerLock.MascotTransparency
+	MascotFrame.Visible = false
+	MascotFrame.ZIndex = 16
+	MascotFrame.Parent = ScreenGui
+
+	local syncingMascot = false
+	local function syncMascot()
+		if not mascotAllowed then
+			MascotFrame.Visible = false
+			return
+		end
+		syncingMascot = true
+		if mascotMode == "corner" then
+			MascotFrame.AnchorPoint = OwnerLock.CornerAnchor
+			MascotFrame.Position = OwnerLock.CornerPosition
+		else
+			local absPos = MainFrame.AbsolutePosition
+			MascotFrame.AnchorPoint = Vector2.new(0, 0)
+			MascotFrame.Position = UDim2.fromOffset(absPos.X + mascotOffset.X, absPos.Y + mascotOffset.Y)
+		end
+		MascotFrame.Visible = MainFrame.Visible and mascotEnabled
+		syncingMascot = false
+	end
 
 	local api = {
 		ScreenGui = ScreenGui,
@@ -306,20 +361,79 @@ function lockinsense:Init(opts)
 		Unloaded = false,
 	}
 
+	do
+		local dragging, dragInput, dragStart, startPos, startOffset
+		MascotFrame.Active = true
+		MascotFrame.InputBegan:Connect(function(input)
+			if not mascotAllowed then return end
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				dragging = true; dragStart = input.Position; startPos = MascotFrame.Position; startOffset = mascotOffset
+				input.Changed:Connect(function()
+					if input.UserInputState == Enum.UserInputState.End then dragging = false end
+				end)
+			end
+		end)
+		MascotFrame.InputChanged:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+				dragInput = input
+			end
+		end)
+		api:RegisterConnection(UserInputService.InputChanged:Connect(function(input)
+			if input == dragInput and dragging and not syncingMascot then
+				local d = input.Position - dragStart
+				if mascotMode == "corner" then
+					MascotFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+				else
+					mascotOffset = startOffset + Vector2.new(d.X, d.Y)
+					syncMascot()
+				end
+			end
+		end))
+	end
+
+	api:RegisterConnection(MainFrame:GetPropertyChangedSignal("AbsolutePosition"):Connect(syncMascot))
+	api:RegisterConnection(MainFrame:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncMascot))
+	api:RegisterConnection(MainFrame:GetPropertyChangedSignal("Visible"):Connect(syncMascot))
+
+	function api:SetMascotEnabled(state)
+		if not mascotAllowed then return false end
+		mascotEnabled = not not state
+		syncMascot()
+		return true
+	end
+
+	function api:SetMascotMode(mode)
+		if not mascotAllowed then return false end
+		local m = string.lower(tostring(mode or ""))
+		if m ~= "attached" and m ~= "corner" then return false end
+		mascotMode = m
+		syncMascot()
+		return true
+	end
+
+	function api:ResetMascot()
+		if not mascotAllowed then return false end
+		mascotOffset = OwnerLock.MascotOffset
+		MascotFrame.AnchorPoint = OwnerLock.CornerAnchor
+		MascotFrame.Position = OwnerLock.CornerPosition
+		syncMascot()
+		return true
+	end
+
 	local lineOrder = 0
 	local function addRow(cmdText, descText, accentCmd)
 		if api.Unloaded or not OutputScroll.Parent then return end
 		lineOrder += 1
 		local row = Instance.new("Frame")
-		row.LayoutOrder = lineOrder; row.Size = UDim2.new(1, -10, 0, 16); row.BackgroundTransparency = 1; row.ZIndex = 3; row.Parent = OutputScroll
+		row.LayoutOrder = lineOrder; row.Size = UDim2.new(1, -10, 0, 16); row.BackgroundTransparency = 1; row.ZIndex = 8; row.Parent = OutputScroll
 
 		local left = Instance.new("TextLabel")
-		left.Size = UDim2.new(0, 156, 1, 0); left.BackgroundTransparency = 1; left.Text = cmdText; left.ZIndex = 4
+		left.Size = UDim2.new(0, 156, 1, 0); left.BackgroundTransparency = 1; left.Text = cmdText; left.ZIndex = 9
 		left.Font = Enum.Font.Code; left.TextSize = 11; left.TextXAlignment = Enum.TextXAlignment.Left; left.Parent = row
 		left.TextColor3 = accentCmd and Colors.Accent or Colors.TextMain
 
 		local right = Instance.new("TextLabel")
-		right.Size = UDim2.new(1, -160, 1, 0); right.Position = UDim2.fromOffset(160, 0); right.BackgroundTransparency = 1; right.Text = descText; right.ZIndex = 4
+		right.Size = UDim2.new(1, -160, 1, 0); right.Position = UDim2.fromOffset(160, 0); right.BackgroundTransparency = 1; right.Text = descText; right.ZIndex = 9
 		right.Font = Enum.Font.Code; right.TextSize = 11; right.TextXAlignment = Enum.TextXAlignment.Left; right.TextTruncate = Enum.TextTruncate.AtEnd; right.Parent = row
 		right.TextColor3 = Colors.TextDim
 
@@ -330,7 +444,7 @@ function lockinsense:Init(opts)
 		if self.Unloaded or not OutputScroll.Parent then return end
 		lineOrder += 1
 		local lbl = Instance.new("TextLabel")
-		lbl.LayoutOrder = lineOrder; lbl.Size = UDim2.new(1, -10, 0, 0); lbl.AutomaticSize = Enum.AutomaticSize.Y; lbl.ZIndex = 4
+		lbl.LayoutOrder = lineOrder; lbl.Size = UDim2.new(1, -10, 0, 0); lbl.AutomaticSize = Enum.AutomaticSize.Y; lbl.ZIndex = 9
 		lbl.BackgroundTransparency = 1; lbl.Text = "> " .. tostring(text); lbl.TextColor3 = color or Colors.TextDim
 		lbl.Font = Enum.Font.Code; lbl.TextSize = 11; lbl.TextXAlignment = Enum.TextXAlignment.Left; lbl.TextWrapped = true; lbl.Parent = OutputScroll
 		task.defer(function()
@@ -424,6 +538,7 @@ function lockinsense:Init(opts)
 			{ ">load <cfg>",   "- load config file" },
 			{ ">del <cfg>",    "- delete config file" },
 			{ ">list cfg",     "- list saved configs" },
+			{ ">mascot",       "- toggle / mode / reset mascot" },
 			{ ">credits",      "- " .. table.concat(self.Credits, " | ") },
 		}, 0.04)
 	end
@@ -508,6 +623,7 @@ function lockinsense:Init(opts)
 				{ ">save <cfg>",    "- Save config", true },
 				{ ">load <cfg>",    "- Load config", true },
 				{ ">del <cfg>",     "- Delete config", true },
+				{ ">mascot",        "- Toggle / mode / reset mascot", true },
 				{ ">unload",        "- Unload console & cleanup", true },
 			}
 			for name in pairs(api.Commands) do
@@ -558,6 +674,19 @@ function lockinsense:Init(opts)
 		elseif cmd == "del" and parts[2] then
 			local ok, err = api:DeleteConfig(trimmed:match("^%S+%s+(.+)$"))
 			api:Log(ok and "Config deleted." or ("Delete failed: " .. tostring(err)), ok and Colors.TextMain or Colors.Accent)
+		elseif cmd == "mascot" then
+			local sub = parts[2]
+			if sub == "off" then
+				api:Log(api:SetMascotEnabled(false) and "Mascot hidden." or "Owner locked.", Colors.Accent)
+			elseif sub == "on" then
+				api:Log(api:SetMascotEnabled(true) and "Mascot shown." or "Owner locked.", Colors.Accent)
+			elseif sub == "mode" and (parts[3] == "attached" or parts[3] == "corner") then
+				api:Log(api:SetMascotMode(parts[3]) and ("Mascot mode -> " .. parts[3]) or "Owner locked.", Colors.Accent)
+			elseif sub == "reset" then
+				api:Log(api:ResetMascot() and "Mascot position reset." or "Owner locked.", Colors.TextMain)
+			else
+				api:Log(api:SetMascotEnabled(not mascotEnabled) and ("Mascot -> " .. tostring(mascotEnabled)) or "Owner locked.", Colors.Accent)
+			end
 		elseif cmd == "unload" then
 			api:UnloadAll()
 		elseif api.Commands[cmd] then
