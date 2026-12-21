@@ -4,8 +4,8 @@ local LocalPlayer = Players.LocalPlayer
 local lockinsense = loadstring(game:HttpGet("https://raw.githubusercontent.com/Argonwin/library.lua/main/library.lua"))()
 
 local ui = lockinsense:Init({
-	Title = "lockinsense",
-	Subtitle = "based of winhvh",
+	Title = "LockinSense",
+	Subtitle = "Based of winhvh",
 	Tag = "[CONSOLE]",
 	Folder = "LockinSenseSettings",
 	Theme = "agent",
