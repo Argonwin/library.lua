@@ -2,8 +2,8 @@ local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local StarterGui = game:GetService("StarterGui")
 local TextChatService = game:GetService("TextChatService")
+local ContentProvider = game:GetService("ContentProvider")
 local CoreGui = game:GetService("CoreGui")
 
 local LocalPlayer = Players.LocalPlayer
@@ -73,18 +73,18 @@ local function makeDraggable(frame, handle)
 end
 
 local Themes = {
-	agent      = { BgDark = Color3.fromRGB(16, 10, 10), Header = Color3.fromRGB(22, 13, 13), Border = Color3.fromRGB(68, 38, 38), Accent = Color3.fromRGB(205, 62, 62),  Glow = Color3.fromRGB(235, 80, 80),  TextMain = Color3.fromRGB(236, 232, 232), TextDim = Color3.fromRGB(160, 146, 146), TextMuted = Color3.fromRGB(108, 98, 98), GradA = Color3.fromRGB(14, 10, 10), GradB = Color3.fromRGB(56, 18, 18) },
-	obsidian   = { BgDark = Color3.fromRGB(15, 16, 20), Header = Color3.fromRGB(20, 22, 28), Border = Color3.fromRGB(54, 58, 72), Accent = Color3.fromRGB(126, 152, 240), Glow = Color3.fromRGB(156, 180, 255), TextMain = Color3.fromRGB(234, 236, 242), TextDim = Color3.fromRGB(154, 158, 172), TextMuted = Color3.fromRGB(104, 108, 122), GradA = Color3.fromRGB(13, 14, 18), GradB = Color3.fromRGB(34, 40, 62) },
-	emerald    = { BgDark = Color3.fromRGB(12, 18, 15), Header = Color3.fromRGB(16, 24, 20), Border = Color3.fromRGB(42, 68, 55), Accent = Color3.fromRGB(64, 204, 132),  Glow = Color3.fromRGB(98, 232, 162),  TextMain = Color3.fromRGB(230, 238, 234), TextDim = Color3.fromRGB(146, 164, 154), TextMuted = Color3.fromRGB(94, 112, 104),  GradA = Color3.fromRGB(11, 16, 13), GradB = Color3.fromRGB(22, 50, 38) },
-	amethyst   = { BgDark = Color3.fromRGB(16, 13, 22), Header = Color3.fromRGB(22, 18, 30), Border = Color3.fromRGB(62, 48, 80), Accent = Color3.fromRGB(172, 114, 242), Glow = Color3.fromRGB(202, 154, 255), TextMain = Color3.fromRGB(236, 230, 244), TextDim = Color3.fromRGB(158, 148, 174), TextMuted = Color3.fromRGB(108, 98, 122), GradA = Color3.fromRGB(14, 12, 20), GradB = Color3.fromRGB(44, 28, 66) },
-	amber      = { BgDark = Color3.fromRGB(20, 15, 11), Header = Color3.fromRGB(26, 20, 14), Border = Color3.fromRGB(70, 54, 38), Accent = Color3.fromRGB(232, 164, 58),  Glow = Color3.fromRGB(255, 194, 96),  TextMain = Color3.fromRGB(240, 234, 224), TextDim = Color3.fromRGB(168, 156, 138), TextMuted = Color3.fromRGB(114, 104, 90),  GradA = Color3.fromRGB(16, 13, 10), GradB = Color3.fromRGB(54, 38, 20) },
-	nord       = { BgDark = Color3.fromRGB(18, 23, 30), Header = Color3.fromRGB(24, 30, 39), Border = Color3.fromRGB(58, 70, 88), Accent = Color3.fromRGB(136, 196, 214), Glow = Color3.fromRGB(170, 224, 240), TextMain = Color3.fromRGB(232, 236, 242), TextDim = Color3.fromRGB(158, 170, 186), TextMuted = Color3.fromRGB(108, 120, 138), GradA = Color3.fromRGB(16, 20, 27), GradB = Color3.fromRGB(38, 52, 68) },
-	rose       = { BgDark = Color3.fromRGB(20, 13, 17), Header = Color3.fromRGB(26, 17, 22), Border = Color3.fromRGB(72, 46, 58), Accent = Color3.fromRGB(232, 108, 148), Glow = Color3.fromRGB(255, 146, 182), TextMain = Color3.fromRGB(240, 230, 235), TextDim = Color3.fromRGB(168, 146, 156), TextMuted = Color3.fromRGB(114, 96, 106),  GradA = Color3.fromRGB(17, 12, 15), GradB = Color3.fromRGB(56, 26, 40) },
-	cyber      = { BgDark = Color3.fromRGB(12, 17, 22), Header = Color3.fromRGB(16, 22, 28), Border = Color3.fromRGB(44, 68, 80), Accent = Color3.fromRGB(56, 214, 228),  Glow = Color3.fromRGB(106, 240, 250), TextMain = Color3.fromRGB(230, 240, 242), TextDim = Color3.fromRGB(144, 162, 168), TextMuted = Color3.fromRGB(92, 110, 118),  GradA = Color3.fromRGB(11, 15, 19), GradB = Color3.fromRGB(20, 48, 58) },
-	monochrome = { BgDark = Color3.fromRGB(16, 16, 17), Header = Color3.fromRGB(22, 22, 24), Border = Color3.fromRGB(62, 62, 66), Accent = Color3.fromRGB(220, 220, 226), Glow = Color3.fromRGB(248, 248, 252), TextMain = Color3.fromRGB(238, 238, 242), TextDim = Color3.fromRGB(160, 160, 166), TextMuted = Color3.fromRGB(106, 106, 112), GradA = Color3.fromRGB(14, 14, 15), GradB = Color3.fromRGB(42, 42, 46) },
-	matcha     = { BgDark = Color3.fromRGB(17, 20, 14), Header = Color3.fromRGB(22, 26, 18), Border = Color3.fromRGB(58, 68, 49), Accent = Color3.fromRGB(156, 200, 112), Glow = Color3.fromRGB(192, 232, 148), TextMain = Color3.fromRGB(234, 238, 228), TextDim = Color3.fromRGB(158, 168, 146), TextMuted = Color3.fromRGB(106, 116, 98),  GradA = Color3.fromRGB(15, 17, 13), GradB = Color3.fromRGB(40, 50, 32) },
-	bloodmoon  = { BgDark = Color3.fromRGB(14, 9, 10),  Header = Color3.fromRGB(20, 12, 14), Border = Color3.fromRGB(80, 34, 42), Accent = Color3.fromRGB(230, 52, 74),  Glow = Color3.fromRGB(255, 88, 108),  TextMain = Color3.fromRGB(240, 228, 230), TextDim = Color3.fromRGB(164, 138, 142), TextMuted = Color3.fromRGB(110, 88, 92),   GradA = Color3.fromRGB(12, 8, 9),  GradB = Color3.fromRGB(64, 16, 24) },
-	graphite   = { BgDark = Color3.fromRGB(16, 16, 17), Header = Color3.fromRGB(22, 22, 24), Border = Color3.fromRGB(62, 62, 66), Accent = Color3.fromRGB(220, 220, 226), Glow = Color3.fromRGB(248, 248, 252), TextMain = Color3.fromRGB(238, 238, 242), TextDim = Color3.fromRGB(160, 160, 166), TextMuted = Color3.fromRGB(106, 106, 112), GradA = Color3.fromRGB(14, 14, 15), GradB = Color3.fromRGB(42, 42, 46) },
+	agent      = { BgDark = Color3.fromRGB(14, 9, 10),   Header = Color3.fromRGB(20, 12, 13), Border = Color3.fromRGB(76, 36, 40), Accent = Color3.fromRGB(215, 58, 66),  Glow = Color3.fromRGB(255, 86, 98),  TextMain = Color3.fromRGB(240, 236, 236), TextDim = Color3.fromRGB(165, 148, 150), TextMuted = Color3.fromRGB(110, 96, 98),   GradA = Color3.fromRGB(12, 8, 9),   GradB = Color3.fromRGB(68, 16, 22) },
+	obsidian   = { BgDark = Color3.fromRGB(13, 14, 19),  Header = Color3.fromRGB(19, 21, 28), Border = Color3.fromRGB(58, 66, 92), Accent = Color3.fromRGB(126, 152, 240), Glow = Color3.fromRGB(166, 192, 255), TextMain = Color3.fromRGB(238, 240, 246), TextDim = Color3.fromRGB(154, 160, 178), TextMuted = Color3.fromRGB(102, 108, 126), GradA = Color3.fromRGB(11, 12, 16),  GradB = Color3.fromRGB(36, 44, 74) },
+	emerald    = { BgDark = Color3.fromRGB(10, 16, 13),  Header = Color3.fromRGB(15, 23, 19), Border = Color3.fromRGB(44, 78, 60), Accent = Color3.fromRGB(58, 208, 132),  Glow = Color3.fromRGB(106, 242, 170), TextMain = Color3.fromRGB(234, 242, 238), TextDim = Color3.fromRGB(146, 168, 156), TextMuted = Color3.fromRGB(92, 114, 104),  GradA = Color3.fromRGB(9, 14, 11),   GradB = Color3.fromRGB(20, 58, 42) },
+	amethyst   = { BgDark = Color3.fromRGB(14, 11, 21),  Header = Color3.fromRGB(20, 16, 29), Border = Color3.fromRGB(70, 50, 96), Accent = Color3.fromRGB(172, 114, 242), Glow = Color3.fromRGB(210, 162, 255), TextMain = Color3.fromRGB(240, 234, 248), TextDim = Color3.fromRGB(158, 148, 178), TextMuted = Color3.fromRGB(106, 98, 126), GradA = Color3.fromRGB(12, 10, 18),  GradB = Color3.fromRGB(48, 28, 76) },
+	amber      = { BgDark = Color3.fromRGB(18, 13, 9),   Header = Color3.fromRGB(25, 19, 13), Border = Color3.fromRGB(82, 58, 36), Accent = Color3.fromRGB(236, 162, 54),  Glow = Color3.fromRGB(255, 198, 98),  TextMain = Color3.fromRGB(244, 238, 228), TextDim = Color3.fromRGB(172, 158, 138), TextMuted = Color3.fromRGB(116, 104, 88),  GradA = Color3.fromRGB(14, 11, 8),   GradB = Color3.fromRGB(64, 42, 18) },
+	nord       = { BgDark = Color3.fromRGB(16, 21, 28),  Header = Color3.fromRGB(22, 28, 37), Border = Color3.fromRGB(62, 78, 100), Accent = Color3.fromRGB(136, 196, 214), Glow = Color3.fromRGB(178, 232, 248), TextMain = Color3.fromRGB(236, 240, 246), TextDim = Color3.fromRGB(158, 172, 190), TextMuted = Color3.fromRGB(106, 120, 140), GradA = Color3.fromRGB(14, 18, 24),  GradB = Color3.fromRGB(38, 56, 76) },
+	rose       = { BgDark = Color3.fromRGB(18, 11, 15),  Header = Color3.fromRGB(25, 16, 21), Border = Color3.fromRGB(84, 48, 64), Accent = Color3.fromRGB(236, 104, 146), Glow = Color3.fromRGB(255, 152, 188), TextMain = Color3.fromRGB(244, 234, 238), TextDim = Color3.fromRGB(170, 146, 158), TextMuted = Color3.fromRGB(116, 96, 108),  GradA = Color3.fromRGB(15, 10, 13),  GradB = Color3.fromRGB(66, 26, 44) },
+	cyber      = { BgDark = Color3.fromRGB(10, 15, 20),  Header = Color3.fromRGB(15, 21, 27), Border = Color3.fromRGB(46, 78, 94), Accent = Color3.fromRGB(52, 216, 232),  Glow = Color3.fromRGB(112, 246, 255), TextMain = Color3.fromRGB(234, 244, 246), TextDim = Color3.fromRGB(144, 166, 174), TextMuted = Color3.fromRGB(90, 112, 122),  GradA = Color3.fromRGB(9, 13, 17),   GradB = Color3.fromRGB(18, 54, 68) },
+	monochrome = { BgDark = Color3.fromRGB(14, 14, 15),  Header = Color3.fromRGB(20, 20, 22), Border = Color3.fromRGB(68, 68, 74), Accent = Color3.fromRGB(224, 224, 230), Glow = Color3.fromRGB(255, 255, 255), TextMain = Color3.fromRGB(242, 242, 246), TextDim = Color3.fromRGB(162, 162, 170), TextMuted = Color3.fromRGB(106, 106, 114), GradA = Color3.fromRGB(12, 12, 13),  GradB = Color3.fromRGB(46, 46, 52) },
+	matcha     = { BgDark = Color3.fromRGB(15, 18, 12),  Header = Color3.fromRGB(21, 25, 17), Border = Color3.fromRGB(64, 78, 54), Accent = Color3.fromRGB(156, 204, 110), Glow = Color3.fromRGB(198, 240, 152), TextMain = Color3.fromRGB(238, 242, 232), TextDim = Color3.fromRGB(158, 170, 146), TextMuted = Color3.fromRGB(106, 118, 98),  GradA = Color3.fromRGB(13, 15, 11),  GradB = Color3.fromRGB(42, 56, 34) },
+	bloodmoon  = { BgDark = Color3.fromRGB(12, 8, 9),    Header = Color3.fromRGB(19, 11, 13), Border = Color3.fromRGB(92, 34, 44), Accent = Color3.fromRGB(234, 48, 72),  Glow = Color3.fromRGB(255, 92, 114),  TextMain = Color3.fromRGB(244, 232, 234), TextDim = Color3.fromRGB(168, 138, 144), TextMuted = Color3.fromRGB(112, 88, 94),   GradA = Color3.fromRGB(10, 7, 8),    GradB = Color3.fromRGB(74, 14, 24) },
+	graphite   = { BgDark = Color3.fromRGB(14, 14, 15),  Header = Color3.fromRGB(20, 20, 22), Border = Color3.fromRGB(68, 68, 74), Accent = Color3.fromRGB(224, 224, 230), Glow = Color3.fromRGB(255, 255, 255), TextMain = Color3.fromRGB(242, 242, 246), TextDim = Color3.fromRGB(162, 162, 170), TextMuted = Color3.fromRGB(106, 106, 114), GradA = Color3.fromRGB(12, 12, 13),  GradB = Color3.fromRGB(46, 46, 52) },
 }
 
 local LucideIcons = {
@@ -106,7 +106,7 @@ local DefaultDescriptions = {
 	load = "- Load config",
 	del = "- Delete config",
 	mascot = "- Toggle corner mascot",
-	chatspy = "- Toggle chat visibility",
+	debugimg = "- Check icon & mascot load state",
 	unload = "- Unload console & cleanup",
 	custom_cmd = "- Custom script command",
 	theme_current = "current: ",
@@ -117,7 +117,6 @@ local DefaultDescriptions = {
 	del_cfg = "- delete config file",
 	list_cfg_desc = "- list saved configs",
 	mascot_desc = "- toggle corner mascot",
-	chatspy_desc = "- enable/disable chat window",
 	credits_desc = "- ",
 	theme_active = "- active",
 	theme_item = "- theme",
@@ -199,7 +198,7 @@ function lockinsense:Init(opts)
 
 	local ConsolePill = Instance.new("TextButton")
 	ConsolePill.Name = "ConsolePill"
-	ConsolePill.Size = UDim2.fromOffset(78, 20)
+	ConsolePill.Size = UDim2.fromOffset(82, 22)
 	ConsolePill.Position = UDim2.new(0.5, 0, 0, -24)
 	ConsolePill.AnchorPoint = Vector2.new(0.5, 0)
 	ConsolePill.BackgroundTransparency = 1
@@ -211,11 +210,11 @@ function lockinsense:Init(opts)
 	ConsolePill.Visible = false
 	ConsolePill.ZIndex = 25
 	ConsolePill.Parent = ScreenGui
-	bind(ConsolePill, "BackgroundColor3", "BgDark")
+	bind(ConsolePill, "BackgroundColor3", "Header")
 	bind(ConsolePill, "TextColor3", "TextMain")
-	local PillStroke = Instance.new("UIStroke"); PillStroke.Thickness = 1.2; PillStroke.Transparency = 1; PillStroke.Parent = ConsolePill
+	local PillStroke = Instance.new("UIStroke"); PillStroke.Thickness = 1.3; PillStroke.Transparency = 1; PillStroke.Parent = ConsolePill
 	bind(PillStroke, "Color", "Glow")
-	Instance.new("UICorner", ConsolePill).CornerRadius = UDim.new(0, 5)
+	Instance.new("UICorner", ConsolePill).CornerRadius = UDim.new(0, 6)
 
 	local LoaderFrame = Instance.new("Frame")
 	LoaderFrame.Size = UDim2.fromOffset(320, 182)
@@ -224,8 +223,8 @@ function lockinsense:Init(opts)
 	LoaderFrame.BorderSizePixel = 0
 	LoaderFrame.Parent = ScreenGui
 	bind(LoaderFrame, "BackgroundColor3", "BgDark")
-	Instance.new("UICorner", LoaderFrame).CornerRadius = UDim.new(0, 8)
-	local LoaderStroke = Instance.new("UIStroke"); LoaderStroke.Thickness = 1.2; LoaderStroke.Transparency = 0.25; LoaderStroke.Parent = LoaderFrame
+	Instance.new("UICorner", LoaderFrame).CornerRadius = UDim.new(0, 9)
+	local LoaderStroke = Instance.new("UIStroke"); LoaderStroke.Thickness = 1.4; LoaderStroke.Transparency = 0.15; LoaderStroke.Parent = LoaderFrame
 	bind(LoaderStroke, "Color", "Glow")
 	local LoaderGrad = Instance.new("UIGradient"); LoaderGrad.Rotation = 35
 	LoaderGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Colors.GradA), ColorSequenceKeypoint.new(1, Colors.GradB) })
@@ -252,35 +251,72 @@ function lockinsense:Init(opts)
 
 	local TopDock = Instance.new("Frame")
 	TopDock.Name = "TopDock"
-	TopDock.Size = UDim2.fromOffset(186, 52)
-	TopDock.Position = UDim2.new(0.5, 0, 0, 30)
+	TopDock.Size = UDim2.fromOffset(192, 54)
+	TopDock.Position = UDim2.new(0.5, 0, 0, 34)
 	TopDock.AnchorPoint = Vector2.new(0.5, 0)
-	TopDock.BackgroundTransparency = 0.06
+	TopDock.BackgroundTransparency = 0.04
 	TopDock.BorderSizePixel = 0
 	TopDock.Visible = false
 	TopDock.ZIndex = 22
 	TopDock.Parent = ScreenGui
 	bind(TopDock, "BackgroundColor3", "Header")
-	local DockStroke = Instance.new("UIStroke"); DockStroke.Thickness = 1.2; DockStroke.Transparency = 0.3; DockStroke.Parent = TopDock
+	local DockStroke = Instance.new("UIStroke"); DockStroke.Thickness = 1.3; DockStroke.Transparency = 0.2; DockStroke.Parent = TopDock
 	bind(DockStroke, "Color", "Glow")
-	Instance.new("UICorner", TopDock).CornerRadius = UDim.new(0, 7)
+	Instance.new("UICorner", TopDock).CornerRadius = UDim.new(0, 8)
+
+	local dockIcons = {}
+	local useFallbackIcons = opts.UseFallbackIcons == true
+
+	local function applyIconSpec(ic, spec, forceFallback)
+		if not spec then return end
+		if forceFallback or useFallbackIcons then
+			ic.Image = spec.fallbackId or "rbxassetid://3926305904"
+			ic.ImageRectOffset = spec.offset or Vector2.zero
+			ic.ImageRectSize = spec.size or Vector2.new(36, 36)
+		else
+			ic.Image = spec.id or spec.fallbackId or "rbxassetid://3926305904"
+			ic.ImageRectOffset = Vector2.zero
+			ic.ImageRectSize = Vector2.zero
+		end
+	end
 
 	local function makeDockBtn(key, label, x, colorKey)
 		local spec = LucideIcons[key]
-		local b = Instance.new("TextButton"); b.Size = UDim2.fromOffset(54, 42); b.Position = UDim2.fromOffset(x, 5); b.BackgroundTransparency = 1; b.Text = ""; b.ZIndex = 23; b.Parent = TopDock
-		local ic = Instance.new("ImageLabel"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.new(0.5, 0, 0, 2); ic.AnchorPoint = Vector2.new(0.5, 0); ic.BackgroundTransparency = 1; ic.Image = (spec and spec.id) or (spec and spec.fallbackId) or "rbxassetid://3926305904"; ic.ZIndex = 23; ic.Parent = b
+		local b = Instance.new("TextButton"); b.Size = UDim2.fromOffset(56, 44); b.Position = UDim2.fromOffset(x, 5); b.BackgroundTransparency = 1; b.Text = ""; b.ZIndex = 23; b.Parent = TopDock
+		local ic = Instance.new("ImageLabel"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.new(0.5, 0, 0, 3); ic.AnchorPoint = Vector2.new(0.5, 0); ic.BackgroundTransparency = 1; ic.ZIndex = 23; ic.Parent = b
+		applyIconSpec(ic, spec, false)
 		bind(ic, "ImageColor3", colorKey or "TextMain")
-		local tx = Instance.new("TextLabel"); tx.Size = UDim2.new(1, 0, 0, 14); tx.Position = UDim2.fromOffset(0, 24); tx.BackgroundTransparency = 1; tx.Text = label; tx.Font = Enum.Font.GothamMedium; tx.TextSize = 9; tx.ZIndex = 23; tx.Parent = b
+		local tx = Instance.new("TextLabel"); tx.Size = UDim2.new(1, 0, 0, 14); tx.Position = UDim2.fromOffset(0, 26); tx.BackgroundTransparency = 1; tx.Text = label; tx.Font = Enum.Font.GothamMedium; tx.TextSize = 9; tx.ZIndex = 23; tx.Parent = b
 		bind(tx, "TextColor3", colorKey or "TextDim")
+		dockIcons[key] = { button = b, image = ic, spec = spec }
 		return b
 	end
 	local ConsoleDockBtn  = makeDockBtn("console",  "console",  6)
-	local SettingsDockBtn = makeDockBtn("settings", "settings", 66)
-	local UnloadDockBtn   = makeDockBtn("unload",   "unload",   126, "Glow")
+	local SettingsDockBtn = makeDockBtn("settings", "settings", 68)
+	local UnloadDockBtn   = makeDockBtn("unload",   "unload",   130, "Glow")
+
+	task.spawn(function()
+		if useFallbackIcons then return end
+		local targets = {}
+		for _, item in pairs(dockIcons) do
+			if item.spec and item.spec.id then
+				table.insert(targets, item.image)
+			end
+		end
+		if #targets > 0 then
+			pcall(function() ContentProvider:PreloadAsync(targets) end)
+		end
+		task.wait(0.8)
+		for _, item in pairs(dockIcons) do
+			if item.image and item.image.Parent and not item.image.IsLoaded then
+				applyIconSpec(item.image, item.spec, true)
+			end
+		end
+	end)
 
 	local MainFrame = Instance.new("Frame")
 	MainFrame.Name = "MainFrame"
-	MainFrame.Size = UDim2.fromOffset(552, 336)
+	MainFrame.Size = UDim2.fromOffset(556, 340)
 	MainFrame.Position = UDim2.fromScale(0.5, 0.5)
 	MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	MainFrame.BorderSizePixel = 0
@@ -289,8 +325,8 @@ function lockinsense:Init(opts)
 	MainFrame.ZIndex = 6
 	MainFrame.Parent = ScreenGui
 	bind(MainFrame, "BackgroundColor3", "BgDark")
-	Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
-	local MainStroke = Instance.new("UIStroke"); MainStroke.Thickness = 1.25; MainStroke.Transparency = 0.25; MainStroke.Parent = MainFrame
+	Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 9)
+	local MainStroke = Instance.new("UIStroke"); MainStroke.Thickness = 1.4; MainStroke.Transparency = 0.18; MainStroke.Parent = MainFrame
 	bind(MainStroke, "Color", "Glow")
 	local MainGrad = Instance.new("UIGradient"); MainGrad.Rotation = 145
 	MainGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Colors.GradA), ColorSequenceKeypoint.new(1, Colors.GradB) })
@@ -307,7 +343,7 @@ function lockinsense:Init(opts)
 	TitleLabel.Font = Enum.Font.Gotham; TitleLabel.TextSize = 12; TitleLabel.TextXAlignment = Enum.TextXAlignment.Left; TitleLabel.Parent = Header
 	bind(TitleLabel, "TextColor3", "TextMain")
 
-	local TagLabel = Instance.new("TextLabel"); TagLabel.Size = UDim2.fromOffset(132, 36); TagLabel.Position = UDim2.new(1, -198, 0, 0); TagLabel.BackgroundTransparency = 1; TagLabel.ZIndex = 9
+	local TagLabel = Instance.new("TextLabel"); TagLabel.Size = UDim2.fromOffset(136, 36); TagLabel.Position = UDim2.new(1, -202, 0, 0); TagLabel.BackgroundTransparency = 1; TagLabel.ZIndex = 9
 	TagLabel.Text = opts.Tag or "LockinSense [CONSOLE]"; TagLabel.Font = Enum.Font.GothamBold; TagLabel.TextSize = 10; TagLabel.TextXAlignment = Enum.TextXAlignment.Right; TagLabel.Parent = Header
 	bind(TagLabel, "TextColor3", "Glow")
 
@@ -371,7 +407,6 @@ function lockinsense:Init(opts)
 		Themes = Themes,
 		CurrentTheme = themeName,
 		Credits = opts.Credits or { opts.Title or "LockinSense", opts.Credit or "created by hxdwp" },
-		ChatSpyEnabled = true,
 		Unloaded = false,
 	}
 
@@ -396,43 +431,9 @@ function lockinsense:Init(opts)
 		return true
 	end
 
-	local chatWindow = pcall(function() return TextChatService:FindFirstChild("ChatWindowConfiguration") end) and TextChatService:FindFirstChild("ChatWindowConfiguration") or nil
-	local chatConn
-
-	local function setChatSpy(state, silent)
-		local enabled = not not state
-		api.ChatSpyEnabled = enabled
-		if not chatWindow then
-			pcall(function() chatWindow = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration") end)
-		end
-		if chatWindow then
-			pcall(function() chatWindow.Enabled = enabled end)
-		end
-		if not silent then
-			pcall(function()
-				StarterGui:SetCore("ChatMakeSystemMessage", {
-					Text = enabled and "[LockinSense] ChatSpy enabled." or "[LockinSense] ChatSpy disabled.",
-					Color = Colors.Glow,
-				})
-			end)
-		end
-		if chatConn then pcall(function() chatConn:Disconnect() end); chatConn = nil end
-		if enabled then
-			pcall(function()
-				chatConn = TextChatService.MessageReceived:Connect(function(msg)
-					if api.Unloaded or not api.ChatSpyEnabled then return end
-					local src = msg.TextSource and msg.TextSource.Name or "System"
-					api:Log(string.format("[Chat] %s: %s", src, tostring(msg.Text)), "Glow")
-				end)
-				api:RegisterConnection(chatConn)
-			end)
-		end
-	end
-
 	function api:UnloadAll()
 		if self.Unloaded then return end
 		self.Unloaded = true
-		api.ChatSpyEnabled = false
 		for i = #self.Cleanups, 1, -1 do pcall(self.Cleanups[i]) end
 		table.clear(self.Cleanups)
 		for _, c in ipairs(self.Connections) do pcall(function() c:Disconnect() end) end
@@ -573,7 +574,7 @@ function lockinsense:Init(opts)
 			{ ">del <cfg>",    Descriptions.del_cfg },
 			{ ">list cfg",     Descriptions.list_cfg_desc },
 			{ ">mascot",       Descriptions.mascot_desc },
-			{ ">chatspy",      Descriptions.chatspy_desc },
+			{ ">debugimg",     "check icon & mascot load state" },
 			{ ">credits",      Descriptions.credits_desc .. table.concat(self.Credits, " | ") },
 		}, 0.04)
 	end
@@ -590,9 +591,9 @@ function lockinsense:Init(opts)
 	UnloadDockBtn.MouseButton1Click:Connect(function() setDockOpen(false); api:UnloadAll() end)
 
 	local minimized, expanded = false, false
-	local normalSize = UDim2.fromOffset(552, 336)
+	local normalSize = UDim2.fromOffset(556, 340)
 	local expandedSize = UDim2.fromOffset(690, 430)
-	local miniSize = UDim2.fromOffset(552, 36)
+	local miniSize = UDim2.fromOffset(556, 36)
 
 	local function applyWindowState()
 		local targetSize = minimized and miniSize or (expanded and expandedSize or normalSize)
@@ -643,7 +644,7 @@ function lockinsense:Init(opts)
 				{ ">load <cfg>",    Descriptions.load, true },
 				{ ">del <cfg>",     Descriptions.del, true },
 				{ ">mascot",        Descriptions.mascot, true },
-				{ ">chatspy",       Descriptions.chatspy, true },
+				{ ">debugimg",      Descriptions.debugimg, true },
 				{ ">unload",        Descriptions.unload, true },
 			}
 			local customNames = {}
@@ -711,11 +712,11 @@ function lockinsense:Init(opts)
 			else
 				api:Log(api:SetMascotVisible(not mascotVisible) and ("Mascot -> " .. tostring(mascotVisible)) or "Owner locked.", "Accent")
 			end
-		elseif cmd == "chatspy" then
-			local sub = parts[2]
-			local target = (sub == "on") and true or ((sub == "off") and false or (not api.ChatSpyEnabled))
-			setChatSpy(target, false)
-			api:Log("ChatSpy -> " .. tostring(api.ChatSpyEnabled), "Glow")
+		elseif cmd == "debugimg" then
+			api:Log(string.format("Mascot allowed=%s visible=%s loaded=%s id=%s", tostring(mascotAllowed), tostring(MascotFrame.Visible), tostring(MascotFrame.IsLoaded), MascotFrame.Image), "Glow")
+			for key, item in pairs(dockIcons) do
+				api:Log(string.format("Icon %s loaded=%s id=%s", key, tostring(item.image.IsLoaded), item.image.Image), "TextDim")
+			end
 		elseif cmd == "unload" then
 			api:UnloadAll()
 		elseif api.Commands[cmd] then
@@ -726,7 +727,18 @@ function lockinsense:Init(opts)
 	end)
 
 	task.defer(function()
-		setChatSpy(true, true)
+		pcall(function()
+			local chatWindow = TextChatService:FindFirstChild("ChatWindowConfiguration") or TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
+			if chatWindow then chatWindow.Enabled = true end
+		end)
+		pcall(function()
+			local conn = TextChatService.MessageReceived:Connect(function(msg)
+				if api.Unloaded then return end
+				local src = msg.TextSource and msg.TextSource.Name or "System"
+				api:Log(string.format("[Chat] %s: %s", src, tostring(msg.Text)), "Glow")
+			end)
+			api:RegisterConnection(conn)
+		end)
 	end)
 
 	local loaderDone = false
@@ -740,8 +752,8 @@ function lockinsense:Init(opts)
 			ConsolePill.Visible = true
 			ConsolePill.Text = "Console"
 			local ti = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-			TweenService:Create(ConsolePill, ti, { Position = UDim2.new(0.5, 0, 0, 6), BackgroundTransparency = 0.08, TextTransparency = 0 }):Play()
-			TweenService:Create(PillStroke, ti, { Transparency = 0 }):Play()
+			TweenService:Create(ConsolePill, ti, { Position = UDim2.new(0.5, 0, 0, 6), BackgroundTransparency = 0.06, TextTransparency = 0 }):Play()
+			TweenService:Create(PillStroke, ti, { Transparency = 0.1 }):Play()
 		end)
 	end
 
