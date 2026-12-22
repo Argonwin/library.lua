@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 local CoreGui = game:GetService("CoreGui")
 
 local LocalPlayer = Players.LocalPlayer
@@ -106,10 +107,10 @@ local Themes = {
 	graphite   = { BgDark = Color3.fromRGB(16, 16, 16), Header = Color3.fromRGB(20, 20, 20), Border = Color3.fromRGB(54, 54, 54), Accent = Color3.fromRGB(205, 205, 205), TextMain = Color3.fromRGB(234, 234, 234), TextDim = Color3.fromRGB(156, 156, 156), TextMuted = Color3.fromRGB(104, 104, 104), GradA = Color3.fromRGB(14, 14, 14), GradB = Color3.fromRGB(34, 34, 34) },
 }
 
-local DefaultIcons = {
-	console  = { id = "rbxassetid://3926305904", offset = Vector2.new(964, 324), size = Vector2.new(36, 36) },
-	settings = { id = "rbxassetid://3926305904", offset = Vector2.new(116, 124), size = Vector2.new(36, 36) },
-	unload   = { id = "rbxassetid://3926305904", offset = Vector2.new(924, 724), size = Vector2.new(36, 36) },
+local DefaultGlyphs = {
+	console  = ">_",
+	settings = "≡",
+	unload   = "×",
 }
 
 local lockinsense = { Version = "v11-console", Themes = Themes }
@@ -243,17 +244,22 @@ function lockinsense:Init(opts)
 
 	local userIcons = type(opts.DockIcons) == "table" and opts.DockIcons or {}
 	local function makeDockBtn(key, label, x, colorKey)
-		local spec = userIcons[key] or DefaultIcons[key]
+		local spec = userIcons[key]
 		local b = Instance.new("TextButton"); b.Size = UDim2.fromOffset(54, 42); b.Position = UDim2.fromOffset(x, 5); b.BackgroundTransparency = 1; b.Text = ""; b.ZIndex = 23; b.Parent = TopDock
-		local ic = Instance.new("ImageLabel"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.new(0.5, 0, 0, 2); ic.AnchorPoint = Vector2.new(0.5, 0); ic.BackgroundTransparency = 1; ic.ZIndex = 23; ic.Parent = b
-		if type(spec) == "table" then
-			ic.Image = spec.id or ""
-			ic.ImageRectOffset = spec.offset or Vector2.zero
-			ic.ImageRectSize = spec.size or Vector2.zero
+		if spec and tostring(spec) ~= "" then
+			local ic = Instance.new("ImageLabel"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.new(0.5, 0, 0, 2); ic.AnchorPoint = Vector2.new(0.5, 0); ic.BackgroundTransparency = 1; ic.ZIndex = 23; ic.Parent = b
+			if type(spec) == "table" then
+				ic.Image = spec.id or ""
+				ic.ImageRectOffset = spec.offset or Vector2.zero
+				ic.ImageRectSize = spec.size or Vector2.zero
+			else
+				ic.Image = tostring(spec)
+			end
+			bind(ic, "ImageColor3", colorKey or "TextMain")
 		else
-			ic.Image = tostring(spec or "")
+			local gl = Instance.new("TextLabel"); gl.Size = UDim2.fromOffset(24, 20); gl.Position = UDim2.new(0.5, 0, 0, 2); gl.AnchorPoint = Vector2.new(0.5, 0); gl.BackgroundTransparency = 1; gl.Text = DefaultGlyphs[key] or "•"; gl.Font = Enum.Font.Code; gl.TextSize = 15; gl.ZIndex = 23; gl.Parent = b
+			bind(gl, "TextColor3", colorKey or "TextMain")
 		end
-		bind(ic, "ImageColor3", colorKey or "TextMain")
 		local tx = Instance.new("TextLabel"); tx.Size = UDim2.new(1, 0, 0, 14); tx.Position = UDim2.fromOffset(0, 24); tx.BackgroundTransparency = 1; tx.Text = label; tx.Font = Enum.Font.Gotham; tx.TextSize = 9; tx.ZIndex = 23; tx.Parent = b
 		bind(tx, "TextColor3", colorKey or "TextDim")
 		return b
@@ -282,13 +288,13 @@ function lockinsense:Init(opts)
 	local HeaderLine = Instance.new("Frame"); HeaderLine.Size = UDim2.new(1, 0, 0, 1); HeaderLine.Position = UDim2.new(0, 0, 1, -1); HeaderLine.BorderSizePixel = 0; HeaderLine.ZIndex = 9; HeaderLine.Parent = Header
 	bind(HeaderLine, "BackgroundColor3", "Border")
 
-	local TitleLabel = Instance.new("TextLabel"); TitleLabel.Size = UDim2.new(0.62, 0, 1, 0); TitleLabel.Position = UDim2.fromOffset(12, 0); TitleLabel.BackgroundTransparency = 1; TitleLabel.RichText = true; TitleLabel.ZIndex = 9
+	local TitleLabel = Instance.new("TextLabel"); TitleLabel.Size = UDim2.new(0.55, 0, 1, 0); TitleLabel.Position = UDim2.fromOffset(12, 0); TitleLabel.BackgroundTransparency = 1; TitleLabel.RichText = true; TitleLabel.ZIndex = 9
 	TitleLabel.Text = string.format('<b>%s</b> : %s', opts.Title or "Winhvh", username)
 	TitleLabel.Font = Enum.Font.Gotham; TitleLabel.TextSize = 12; TitleLabel.TextXAlignment = Enum.TextXAlignment.Left; TitleLabel.Parent = Header
 	bind(TitleLabel, "TextColor3", "TextMain")
 
-	local TagLabel = Instance.new("TextLabel"); TagLabel.Size = UDim2.fromOffset(120, 34); TagLabel.Position = UDim2.new(1, -186, 0, 0); TagLabel.BackgroundTransparency = 1; TagLabel.ZIndex = 9
-	TagLabel.Text = opts.Tag or "LockinSense [CONSOLE]"; TagLabel.Font = Enum.Font.GothamBold; TagLabel.TextSize = 10; TagLabel.TextXAlignment = Enum.TextXAlignment.Right; TagLabel.Parent = Header
+	local TagLabel = Instance.new("TextLabel"); TagLabel.Size = UDim2.new(0.32, 0, 1, 0); TagLabel.Position = UDim2.new(0.56, 0, 0, 0); TagLabel.BackgroundTransparency = 1; TagLabel.ZIndex = 9
+	TagLabel.Text = opts.Tag or "LockinSense [CONSOLE]"; TagLabel.Font = Enum.Font.GothamBold; TagLabel.TextSize = 10; TagLabel.TextXAlignment = Enum.TextXAlignment.Right; TagLabel.TextTruncate = Enum.TextTruncate.AtEnd; TagLabel.Parent = Header
 	bind(TagLabel, "TextColor3", "Accent")
 
 	local MinBtn = Instance.new("TextButton"); MinBtn.Size = UDim2.fromOffset(22, 34); MinBtn.Position = UDim2.new(1, -44, 0, 0); MinBtn.BackgroundTransparency = 1; MinBtn.Text = "–"; MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 14; MinBtn.ZIndex = 9; MinBtn.Parent = Header; bind(MinBtn, "TextColor3", "TextDim")
@@ -358,6 +364,10 @@ function lockinsense:Init(opts)
 		Credits = opts.Credits or { opts.Title or "LockinSense", opts.Credit or "created by hxdwp" },
 		Unloaded = false,
 	}
+
+	function api:SetTag(newTag)
+		TagLabel.Text = tostring(newTag or "")
+	end
 
 	function api:RegisterCommand(name, desc, fn)
 		local key = string.lower(tostring(name or ""))
@@ -470,12 +480,33 @@ function lockinsense:Init(opts)
 		queueScroll()
 	end
 
-	function api:LogRows(entries)
+	function api:LogRows(entries, optsOrDelay)
 		if type(entries) ~= "table" or self.Unloaded or not OutputScroll.Parent then return end
-		for _, entry in ipairs(entries) do
-			addRow(entry[1], entry[2], entry[3])
+		local batchSize = 8
+		local stepDelay = 0.012
+		if type(optsOrDelay) == "table" then
+			batchSize = math.max(1, tonumber(optsOrDelay.batchSize) or 8)
+			stepDelay = math.max(0, tonumber(optsOrDelay.delay) or 0.012)
+		elseif type(optsOrDelay) == "number" then
+			stepDelay = math.max(0, optsOrDelay)
 		end
-		queueScroll()
+
+		local th = task.spawn(function()
+			for i, entry in ipairs(entries) do
+				if self.Unloaded or not OutputScroll.Parent then return end
+				addRow(entry[1], entry[2], entry[3])
+				if i % batchSize == 0 then
+					queueScroll()
+					if stepDelay > 0 then
+						task.wait(stepDelay)
+					else
+						RunService.Heartbeat:Wait()
+					end
+				end
+			end
+			queueScroll()
+		end)
+		self:RegisterThread(th)
 	end
 
 	function api:SetTheme(name, saveDefault)
