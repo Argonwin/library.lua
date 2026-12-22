@@ -135,7 +135,7 @@ local Themes = {
 	graphite   = { BgDark = Color3.fromRGB(16, 16, 17), Header = Color3.fromRGB(21, 21, 22), Border = Color3.fromRGB(52, 52, 54), Accent = Color3.fromRGB(210, 210, 214), TextMain = Color3.fromRGB(235, 235, 238), TextDim = Color3.fromRGB(160, 160, 164), TextMuted = Color3.fromRGB(108, 108, 112), GradA = Color3.fromRGB(14, 14, 15), GradB = Color3.fromRGB(32, 32, 34) },
 }
 
-local lockinsense = { Version = "v14-winhvh", Themes = Themes }
+local lockinsense = { Version = "v15-winhvh-mobile", Themes = Themes }
 
 function lockinsense:GetThemes()
 	local names = {}
@@ -377,7 +377,7 @@ function lockinsense:Init(opts)
 	ContentClip.Parent = MainFrame
 
 	local OutputScroll = Instance.new("ScrollingFrame")
-	OutputScroll.Size = UDim2.new(1, -14, 1, -8)
+	OutputScroll.Size = UDim2.new(1, -18, 1, -8)
 	OutputScroll.Position = UDim2.fromOffset(8, 4)
 	OutputScroll.BackgroundTransparency = 1
 	OutputScroll.BorderSizePixel = 0
@@ -390,6 +390,18 @@ function lockinsense:Init(opts)
 	OutputScroll.Parent = ContentClip
 	local OutputLayout = Instance.new("UIListLayout"); OutputLayout.SortOrder = Enum.SortOrder.LayoutOrder; OutputLayout.Padding = UDim.new(0, 2); OutputLayout.Parent = OutputScroll
 
+	local ScrollHitbox = Instance.new("TextButton")
+	ScrollHitbox.Name = "CustomScrollHitbox"
+	ScrollHitbox.Size = UDim2.new(0, 24, 1, 0)
+	ScrollHitbox.Position = UDim2.new(1, -24, 0, 0)
+	ScrollHitbox.BackgroundTransparency = 1
+	ScrollHitbox.BorderSizePixel = 0
+	ScrollHitbox.Text = ""
+	ScrollHitbox.AutoButtonColor = false
+	ScrollHitbox.Visible = false
+	ScrollHitbox.ZIndex = 11
+	ScrollHitbox.Parent = ContentClip
+
 	local ScrollTrack = Instance.new("Frame")
 	ScrollTrack.Name = "CustomScrollTrack"
 	ScrollTrack.Size = UDim2.new(0, 3, 1, -8)
@@ -401,13 +413,11 @@ function lockinsense:Init(opts)
 	ScrollTrack.ZIndex = 10
 	ScrollTrack.Parent = ContentClip
 
-	local ScrollThumb = Instance.new("TextButton")
+	local ScrollThumb = Instance.new("Frame")
 	ScrollThumb.Name = "CustomScrollThumb"
 	ScrollThumb.Size = UDim2.new(1, 0, 0, 24)
 	ScrollThumb.Position = UDim2.new(0, 0, 0, 0)
 	ScrollThumb.BorderSizePixel = 0
-	ScrollThumb.Text = ""
-	ScrollThumb.AutoButtonColor = false
 	ScrollThumb.ZIndex = 11
 	ScrollThumb.Parent = ScrollTrack
 	bind(ScrollThumb, "BackgroundColor3", "Accent")
@@ -423,11 +433,13 @@ function lockinsense:Init(opts)
 		local trackH = ScrollTrack.AbsoluteSize.Y
 		if viewH <= 0 or canvasH <= viewH + 1 or trackH <= 0 then
 			ScrollTrack.Visible = false
+			ScrollHitbox.Visible = false
 			return
 		end
 		ScrollTrack.Visible = true
+		ScrollHitbox.Visible = true
 		local ratio = math.clamp(viewH / canvasH, 0.14, 1)
-		local thumbH = math.max(18, math.floor(trackH * ratio))
+		local thumbH = math.max(20, math.floor(trackH * ratio))
 		local maxCanvas = math.max(1, canvasH - viewH)
 		local maxThumbTravel = math.max(1, trackH - thumbH)
 		local pct = math.clamp(OutputScroll.CanvasPosition.Y / maxCanvas, 0, 1)
@@ -435,13 +447,15 @@ function lockinsense:Init(opts)
 		ScrollThumb.Position = UDim2.new(0, 0, 0, math.floor(maxThumbTravel * pct))
 	end
 
-	ScrollThumb.InputBegan:Connect(function(input)
+	local function beginThumbDrag(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			draggingThumb = true
 			thumbDragStartY = input.Position.Y
 			thumbStartCanvasY = OutputScroll.CanvasPosition.Y
 		end
-	end)
+	end
+
+	ScrollHitbox.InputBegan:Connect(beginThumbDrag)
 	UserInputService.InputEnded:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			draggingThumb = false
@@ -476,6 +490,32 @@ function lockinsense:Init(opts)
 	CommandBox.PlaceholderText = "type a command... (>help)"
 	CommandBox.Text = ""; CommandBox.Font = Enum.Font.Code; CommandBox.TextSize = 11; CommandBox.TextXAlignment = Enum.TextXAlignment.Left; CommandBox.ClearTextOnFocus = false; CommandBox.Parent = InputFrame
 	bind(CommandBox, "TextColor3", "Accent"); bind(CommandBox, "PlaceholderColor3", "TextMuted")
+
+	local savedFramePos = nil
+	local savedFrameAnchor = nil
+	local function shiftForKeyboard(active)
+		if not UserInputService.TouchEnabled then return end
+		if active then
+			if not savedFramePos then
+				savedFramePos = MainFrame.Position
+				savedFrameAnchor = MainFrame.AnchorPoint
+			end
+			TweenService:Create(MainFrame, TweenInfo.new(0.16, Enum.EasingStyle.Quad), {
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 0, 34),
+			}):Play()
+		elseif savedFramePos then
+			local pos, anc = savedFramePos, savedFrameAnchor
+			savedFramePos = nil
+			savedFrameAnchor = nil
+			TweenService:Create(MainFrame, TweenInfo.new(0.16, Enum.EasingStyle.Quad), {
+				AnchorPoint = anc,
+				Position = pos,
+			}):Play()
+		end
+	end
+
+	CommandBox.Focused:Connect(function() shiftForKeyboard(true) end)
 
 	local mascotAllowed = isOwner() and assets.mascot ~= ""
 	local mascotEnabled = mascotAllowed and OwnerLock.MascotEnabled
@@ -783,6 +823,7 @@ function lockinsense:Init(opts)
 	end))
 
 	CommandBox.FocusLost:Connect(function(enter)
+		shiftForKeyboard(false)
 		if not enter then return end
 		local raw = CommandBox.Text; CommandBox.Text = ""
 		if raw == "" then return end
