@@ -6,7 +6,7 @@ local ContentProvider = game:GetService("ContentProvider")
 local CoreGui = game:GetService("CoreGui")
 
 local LocalPlayer = Players.LocalPlayer
-local DefaultUser = LocalPlayer and LocalPlayer.Name or "trzeztuzu"
+local DefaultUser = LocalPlayer and LocalPlayer.Name or "worldwarrior10"
 
 local OwnerLock = {
 	UserIds = {
@@ -19,14 +19,10 @@ local OwnerLock = {
 	},
 	MascotUrl = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/mascot.png",
 	MascotFile = "mascot.png",
-	MascotMode = "background",
-	MascotSize = UDim2.new(1, 0, 1, 0),
-	MascotOffset = Vector2.new(0, 0),
 	CornerAnchor = Vector2.new(0, 1),
 	CornerPosition = UDim2.new(0, 18, 1, -18),
 	CornerSize = UDim2.fromOffset(260, 340),
-	AttachedSize = UDim2.fromOffset(132, 176),
-	MascotTransparency = 0.52,
+	MascotTransparency = 0.04,
 	MascotEnabled = true,
 }
 
@@ -111,7 +107,7 @@ local Themes = {
 	graphite   = { BgDark = Color3.fromRGB(16, 16, 16), Header = Color3.fromRGB(20, 20, 20), Border = Color3.fromRGB(54, 54, 54), Accent = Color3.fromRGB(205, 205, 205), TextMain = Color3.fromRGB(234, 234, 234), TextDim = Color3.fromRGB(156, 156, 156), TextMuted = Color3.fromRGB(104, 104, 104), GradA = Color3.fromRGB(14, 14, 14), GradB = Color3.fromRGB(34, 34, 34) },
 }
 
-local AtlasIcons = {
+local DockIcons = {
 	console  = { id = "rbxassetid://88042709413462",  fallbackId = "rbxassetid://3926305904", offset = Vector2.new(964, 324), size = Vector2.new(36, 36) },
 	settings = { id = "rbxassetid://121124625180976", fallbackId = "rbxassetid://3926305904", offset = Vector2.new(116, 124), size = Vector2.new(36, 36) },
 	unload   = { id = "rbxassetid://139209471788179", fallbackId = "rbxassetid://3926305904", offset = Vector2.new(924, 724), size = Vector2.new(36, 36) },
@@ -263,7 +259,7 @@ function lockinsense:Init(opts)
 	end
 
 	local function makeDockBtn(key, label, x, colorKey)
-		local spec = AtlasIcons[key]
+		local spec = DockIcons[key]
 		local b = Instance.new("TextButton"); b.Size = UDim2.fromOffset(54, 42); b.Position = UDim2.fromOffset(x, 5); b.BackgroundTransparency = 1; b.Text = ""; b.ZIndex = 23; b.Parent = TopDock
 		local ic = Instance.new("ImageLabel"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.new(0.5, 0, 0, 2); ic.AnchorPoint = Vector2.new(0.5, 0); ic.BackgroundTransparency = 1; ic.ZIndex = 23; ic.Parent = b
 		applyIconSpec(ic, spec, false)
@@ -358,68 +354,24 @@ function lockinsense:Init(opts)
 	local ownerAsset = (type(opts.MascotAsset) == "string" and opts.MascotAsset ~= "" and opts.MascotAsset) or downloadedAsset
 	local mascotAllowed = isOwner() and ownerAsset ~= ""
 	local mascotEnabled = mascotAllowed and OwnerLock.MascotEnabled
-	local mascotMode = string.lower(tostring(OwnerLock.MascotMode or "background"))
-	if mascotMode ~= "background" and mascotMode ~= "corner" and mascotMode ~= "attached" then
-		mascotMode = "background"
-	end
-	local mascotAlpha = math.clamp(tonumber(OwnerLock.MascotTransparency) or 0.52, 0, 1)
 
 	local MascotFrame = Instance.new("ImageLabel")
 	MascotFrame.Name = "OwnerMascot"
+	MascotFrame.Parent = ScreenGui
 	MascotFrame.Active = false
+	MascotFrame.AnchorPoint = OwnerLock.CornerAnchor
+	MascotFrame.Position = OwnerLock.CornerPosition
+	MascotFrame.Size = OwnerLock.CornerSize
 	MascotFrame.BackgroundTransparency = 1
 	MascotFrame.ScaleType = Enum.ScaleType.Fit
 	MascotFrame.Image = mascotAllowed and ownerAsset or ""
 	MascotFrame.ImageColor3 = Color3.new(1, 1, 1)
-	MascotFrame.ImageTransparency = mascotAlpha
+	MascotFrame.ImageTransparency = OwnerLock.MascotTransparency
+	MascotFrame.ZIndex = 16
 	MascotFrame.Visible = false
 
-	local MascotShade = Instance.new("UIGradient")
-	MascotShade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.08),
-		NumberSequenceKeypoint.new(0.75, 0.25),
-		NumberSequenceKeypoint.new(1, 0.55),
-	})
-	MascotShade.Rotation = 90
-	MascotShade.Parent = MascotFrame
-
 	local function syncMascot()
-		if not mascotAllowed then
-			MascotFrame.Visible = false
-			return
-		end
-		MascotFrame.Active = false
-		if mascotMode == "background" then
-			MascotFrame.Parent = ContentClip
-			MascotFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-			MascotFrame.Position = UDim2.fromScale(0.5, 0.5)
-			MascotFrame.Size = UDim2.new(0.72, 0, 0.88, 0)
-			MascotFrame.ScaleType = Enum.ScaleType.Fit
-			MascotFrame.ImageTransparency = mascotAlpha
-			MascotFrame.ZIndex = 6
-			MascotShade.Enabled = true
-			MascotFrame.Visible = MainFrame.Visible and mascotEnabled
-		elseif mascotMode == "corner" then
-			MascotFrame.Parent = ScreenGui
-			MascotFrame.AnchorPoint = OwnerLock.CornerAnchor
-			MascotFrame.Position = OwnerLock.CornerPosition
-			MascotFrame.Size = OwnerLock.CornerSize
-			MascotFrame.ScaleType = Enum.ScaleType.Fit
-			MascotFrame.ImageTransparency = 0.04
-			MascotFrame.ZIndex = 16
-			MascotShade.Enabled = false
-			MascotFrame.Visible = MainFrame.Visible and mascotEnabled
-		else
-			MascotFrame.Parent = ContentClip
-			MascotFrame.AnchorPoint = Vector2.new(1, 1)
-			MascotFrame.Position = UDim2.new(1, -8, 1, -6)
-			MascotFrame.Size = OwnerLock.AttachedSize
-			MascotFrame.ScaleType = Enum.ScaleType.Fit
-			MascotFrame.ImageTransparency = 0.08
-			MascotFrame.ZIndex = 6
-			MascotShade.Enabled = false
-			MascotFrame.Visible = MainFrame.Visible and mascotEnabled
-		end
+		MascotFrame.Visible = mascotAllowed and MainFrame.Visible and mascotEnabled
 	end
 
 	local api = {
@@ -455,23 +407,6 @@ function lockinsense:Init(opts)
 		return self.HelpRows
 	end
 
-	function api:SetTitle(newTitle, newUser)
-		TitleLabel.Text = string.format('<b>%s</b> : %s', tostring(newTitle or opts.Title or "Winhvh"), tostring(newUser or username))
-	end
-
-	function api:SetTag(newTag)
-		TagLabel.Text = tostring(newTag or "")
-	end
-
-	function api:SetCredit(newCredit)
-		CreditLbl.Text = tostring(newCredit or "")
-	end
-
-	function api:OpenConsole(visible)
-		if self.Unloaded then return end
-		MainFrame.Visible = visible == nil and true or not not visible
-	end
-
 	function api:OnSettingsDock(fn)
 		self._onSettingsDock = fn
 	end
@@ -492,46 +427,15 @@ function lockinsense:Init(opts)
 		pcall(function() if ScreenGui and ScreenGui.Parent then ScreenGui:Destroy() end end)
 	end
 
-	api:RegisterConnection(MainFrame:GetPropertyChangedSignal("AbsolutePosition"):Connect(syncMascot))
-	api:RegisterConnection(MainFrame:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncMascot))
 	api:RegisterConnection(MainFrame:GetPropertyChangedSignal("Visible"):Connect(syncMascot))
 
-	function api:GetMascotState()
-		return {
-			allowed = mascotAllowed,
-			enabled = mascotEnabled,
-			mode = mascotMode,
-			alpha = mascotAlpha,
-		}
+	function api:GetMascotEnabled()
+		return mascotAllowed and mascotEnabled
 	end
 
 	function api:SetMascotEnabled(state)
 		if not mascotAllowed then return false end
 		mascotEnabled = not not state
-		syncMascot()
-		return true
-	end
-
-	function api:SetMascotMode(mode)
-		if not mascotAllowed then return false end
-		local m = string.lower(tostring(mode or ""))
-		if m ~= "background" and m ~= "attached" and m ~= "corner" then return false end
-		mascotMode = m
-		syncMascot()
-		return true
-	end
-
-	function api:SetMascotAlpha(alpha)
-		if not mascotAllowed then return false end
-		local n = tonumber(alpha)
-		if not n then return false end
-		mascotAlpha = math.clamp(n, 0, 1)
-		syncMascot()
-		return true
-	end
-
-	function api:ResetMascot()
-		if not mascotAllowed then return false end
 		syncMascot()
 		return true
 	end
@@ -542,6 +446,10 @@ function lockinsense:Init(opts)
 		lineOrder += 1
 		local row = Instance.new("Frame")
 		row.LayoutOrder = lineOrder; row.Size = UDim2.new(1, -10, 0, 16); row.BackgroundTransparency = 1; row.ZIndex = 8; row.Parent = OutputScroll
+
+		if cmdText == "" and descText == "" then
+			return
+		end
 
 		local left = Instance.new("TextLabel")
 		left.Size = UDim2.new(0, 156, 1, 0); left.BackgroundTransparency = 1; left.Text = cmdText; left.ZIndex = 9
@@ -583,7 +491,7 @@ function lockinsense:Init(opts)
 
 	function api:LogRows(entries, delaySec)
 		if type(entries) ~= "table" then return end
-		local step = delaySec or 0.045
+		local step = delaySec or 0.04
 		local th = task.spawn(function()
 			for _, entry in ipairs(entries) do
 				if self.Unloaded or not OutputScroll.Parent then return end
