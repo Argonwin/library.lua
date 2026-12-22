@@ -53,7 +53,7 @@ local function isValidPng(data)
 	return type(data) == "string" and #data >= 8 and data:sub(1, 8) == "\137PNG\r\n\26\n"
 end
 
-local function ensureGitAsset(folder, fileBase, url)
+local function ensureGitAsset(folder, fileBase, url, forceRefresh)
 	if not (makefolder and isfolder and writefile and isfile and readfile and getcustomasset) then
 		return ""
 	end
@@ -66,7 +66,7 @@ local function ensureGitAsset(folder, fileBase, url)
 	if not isfolder(base) then pcall(makefolder, base) end
 	if not isfolder(assetsDir) then pcall(makefolder, assetsDir) end
 
-	local needsDownload = not isfile(filePath)
+	local needsDownload = forceRefresh or (not isfile(filePath))
 	if not needsDownload then
 		local ok, existing = pcall(readfile, filePath)
 		if not ok or not isValidPng(existing) then
@@ -78,7 +78,7 @@ local function ensureGitAsset(folder, fileBase, url)
 		local ok, body = pcall(function() return game:HttpGet(url) end)
 		if ok and isValidPng(body) then
 			pcall(writefile, filePath, body)
-		else
+		elseif not isfile(filePath) then
 			return ""
 		end
 	end
@@ -121,21 +121,21 @@ local function makeDraggable(frame, handle)
 end
 
 local Themes = {
-	agent      = { BgDark = Color3.fromRGB(16, 10, 10), Header = Color3.fromRGB(20, 12, 12), Border = Color3.fromRGB(58, 34, 34), Accent = Color3.fromRGB(185, 55, 55),  TextMain = Color3.fromRGB(232, 228, 228), TextDim = Color3.fromRGB(155, 142, 142), TextMuted = Color3.fromRGB(105, 95, 95), GradA = Color3.fromRGB(14, 10, 10), GradB = Color3.fromRGB(48, 16, 16) },
-	obsidian   = { BgDark = Color3.fromRGB(16, 16, 19), Header = Color3.fromRGB(20, 20, 24), Border = Color3.fromRGB(48, 48, 56), Accent = Color3.fromRGB(120, 142, 225), TextMain = Color3.fromRGB(230, 230, 234), TextDim = Color3.fromRGB(150, 150, 160), TextMuted = Color3.fromRGB(102, 102, 112), GradA = Color3.fromRGB(14, 14, 17), GradB = Color3.fromRGB(30, 34, 48) },
-	emerald    = { BgDark = Color3.fromRGB(12, 17, 15), Header = Color3.fromRGB(15, 21, 18), Border = Color3.fromRGB(38, 58, 48), Accent = Color3.fromRGB(58, 182, 120),  TextMain = Color3.fromRGB(226, 234, 230), TextDim = Color3.fromRGB(142, 158, 148), TextMuted = Color3.fromRGB(92, 108, 100),  GradA = Color3.fromRGB(11, 15, 13), GradB = Color3.fromRGB(20, 42, 32) },
-	amethyst   = { BgDark = Color3.fromRGB(16, 13, 21), Header = Color3.fromRGB(20, 16, 26), Border = Color3.fromRGB(54, 42, 68), Accent = Color3.fromRGB(158, 104, 226), TextMain = Color3.fromRGB(232, 226, 238), TextDim = Color3.fromRGB(154, 144, 168), TextMuted = Color3.fromRGB(106, 96, 118), GradA = Color3.fromRGB(14, 12, 19), GradB = Color3.fromRGB(36, 24, 52) },
-	amber      = { BgDark = Color3.fromRGB(19, 15, 11), Header = Color3.fromRGB(23, 18, 13), Border = Color3.fromRGB(60, 48, 34), Accent = Color3.fromRGB(216, 152, 54),  TextMain = Color3.fromRGB(236, 230, 220), TextDim = Color3.fromRGB(164, 152, 134), TextMuted = Color3.fromRGB(112, 102, 88),  GradA = Color3.fromRGB(16, 13, 10), GradB = Color3.fromRGB(44, 32, 18) },
-	nord       = { BgDark = Color3.fromRGB(19, 23, 29), Header = Color3.fromRGB(23, 28, 35), Border = Color3.fromRGB(52, 62, 76), Accent = Color3.fromRGB(128, 180, 196), TextMain = Color3.fromRGB(228, 232, 238), TextDim = Color3.fromRGB(156, 166, 182), TextMuted = Color3.fromRGB(108, 118, 134), GradA = Color3.fromRGB(17, 20, 26), GradB = Color3.fromRGB(34, 44, 56) },
-	rose       = { BgDark = Color3.fromRGB(19, 13, 16), Header = Color3.fromRGB(24, 16, 20), Border = Color3.fromRGB(62, 40, 51), Accent = Color3.fromRGB(214, 98, 136),  TextMain = Color3.fromRGB(236, 226, 231), TextDim = Color3.fromRGB(164, 142, 152), TextMuted = Color3.fromRGB(112, 94, 104),  GradA = Color3.fromRGB(17, 12, 14), GradB = Color3.fromRGB(46, 22, 34) },
-	cyber      = { BgDark = Color3.fromRGB(12, 16, 20), Header = Color3.fromRGB(15, 20, 25), Border = Color3.fromRGB(38, 58, 68), Accent = Color3.fromRGB(52, 198, 210),  TextMain = Color3.fromRGB(226, 236, 238), TextDim = Color3.fromRGB(140, 158, 164), TextMuted = Color3.fromRGB(90, 108, 114),  GradA = Color3.fromRGB(11, 14, 18), GradB = Color3.fromRGB(18, 40, 48) },
-	monochrome = { BgDark = Color3.fromRGB(16, 16, 16), Header = Color3.fromRGB(20, 20, 20), Border = Color3.fromRGB(54, 54, 54), Accent = Color3.fromRGB(205, 205, 205), TextMain = Color3.fromRGB(234, 234, 234), TextDim = Color3.fromRGB(156, 156, 156), TextMuted = Color3.fromRGB(104, 104, 104), GradA = Color3.fromRGB(14, 14, 14), GradB = Color3.fromRGB(34, 34, 34) },
-	matcha     = { BgDark = Color3.fromRGB(17, 19, 14), Header = Color3.fromRGB(21, 23, 17), Border = Color3.fromRGB(52, 60, 44), Accent = Color3.fromRGB(144, 184, 104), TextMain = Color3.fromRGB(230, 234, 224), TextDim = Color3.fromRGB(154, 164, 142), TextMuted = Color3.fromRGB(104, 112, 96),  GradA = Color3.fromRGB(15, 17, 13), GradB = Color3.fromRGB(34, 42, 27) },
-	bloodmoon  = { BgDark = Color3.fromRGB(14, 9, 10),  Header = Color3.fromRGB(18, 11, 12), Border = Color3.fromRGB(68, 30, 36), Accent = Color3.fromRGB(212, 46, 66),  TextMain = Color3.fromRGB(236, 224, 226), TextDim = Color3.fromRGB(160, 134, 138), TextMuted = Color3.fromRGB(108, 86, 90),   GradA = Color3.fromRGB(12, 8, 9),  GradB = Color3.fromRGB(52, 14, 20) },
-	graphite   = { BgDark = Color3.fromRGB(16, 16, 16), Header = Color3.fromRGB(20, 20, 20), Border = Color3.fromRGB(54, 54, 54), Accent = Color3.fromRGB(205, 205, 205), TextMain = Color3.fromRGB(234, 234, 234), TextDim = Color3.fromRGB(156, 156, 156), TextMuted = Color3.fromRGB(104, 104, 104), GradA = Color3.fromRGB(14, 14, 14), GradB = Color3.fromRGB(34, 34, 34) },
+	agent      = { BgDark = Color3.fromRGB(16, 10, 10), Header = Color3.fromRGB(20, 12, 12), Border = Color3.fromRGB(58, 34, 34), Accent = Color3.fromRGB(185, 55, 55),  TextMain = Color3.fromRGB(215, 130, 130), TextDim = Color3.fromRGB(155, 105, 105), TextMuted = Color3.fromRGB(105, 75, 75), GradA = Color3.fromRGB(14, 10, 10), GradB = Color3.fromRGB(48, 16, 16) },
+	obsidian   = { BgDark = Color3.fromRGB(16, 16, 19), Header = Color3.fromRGB(20, 20, 24), Border = Color3.fromRGB(48, 48, 56), Accent = Color3.fromRGB(120, 142, 225), TextMain = Color3.fromRGB(168, 182, 232), TextDim = Color3.fromRGB(122, 132, 172), TextMuted = Color3.fromRGB(88, 94, 122), GradA = Color3.fromRGB(14, 14, 17), GradB = Color3.fromRGB(30, 34, 48) },
+	emerald    = { BgDark = Color3.fromRGB(12, 17, 15), Header = Color3.fromRGB(15, 21, 18), Border = Color3.fromRGB(38, 58, 48), Accent = Color3.fromRGB(58, 182, 120),  TextMain = Color3.fromRGB(124, 210, 166), TextDim = Color3.fromRGB(92, 152, 122), TextMuted = Color3.fromRGB(68, 106, 88),  GradA = Color3.fromRGB(11, 15, 13), GradB = Color3.fromRGB(20, 42, 32) },
+	amethyst   = { BgDark = Color3.fromRGB(16, 13, 21), Header = Color3.fromRGB(20, 16, 26), Border = Color3.fromRGB(54, 42, 68), Accent = Color3.fromRGB(158, 104, 226), TextMain = Color3.fromRGB(194, 158, 236), TextDim = Color3.fromRGB(142, 118, 172), TextMuted = Color3.fromRGB(98, 84, 118), GradA = Color3.fromRGB(14, 12, 19), GradB = Color3.fromRGB(36, 24, 52) },
+	amber      = { BgDark = Color3.fromRGB(19, 15, 11), Header = Color3.fromRGB(23, 18, 13), Border = Color3.fromRGB(60, 48, 34), Accent = Color3.fromRGB(216, 152, 54),  TextMain = Color3.fromRGB(228, 184, 116), TextDim = Color3.fromRGB(168, 138, 92), TextMuted = Color3.fromRGB(114, 96, 68),  GradA = Color3.fromRGB(16, 13, 10), GradB = Color3.fromRGB(44, 32, 18) },
+	nord       = { BgDark = Color3.fromRGB(19, 23, 29), Header = Color3.fromRGB(23, 28, 35), Border = Color3.fromRGB(52, 62, 76), Accent = Color3.fromRGB(128, 180, 196), TextMain = Color3.fromRGB(172, 206, 218), TextDim = Color3.fromRGB(126, 152, 164), TextMuted = Color3.fromRGB(88, 106, 116), GradA = Color3.fromRGB(17, 20, 26), GradB = Color3.fromRGB(34, 44, 56) },
+	rose       = { BgDark = Color3.fromRGB(19, 13, 16), Header = Color3.fromRGB(24, 16, 20), Border = Color3.fromRGB(62, 40, 51), Accent = Color3.fromRGB(214, 98, 136),  TextMain = Color3.fromRGB(228, 152, 178), TextDim = Color3.fromRGB(168, 116, 134), TextMuted = Color3.fromRGB(114, 82, 94),  GradA = Color3.fromRGB(17, 12, 14), GradB = Color3.fromRGB(46, 22, 34) },
+	cyber      = { BgDark = Color3.fromRGB(12, 16, 20), Header = Color3.fromRGB(15, 20, 25), Border = Color3.fromRGB(38, 58, 68), Accent = Color3.fromRGB(52, 198, 210),  TextMain = Color3.fromRGB(122, 216, 224), TextDim = Color3.fromRGB(90, 158, 166), TextMuted = Color3.fromRGB(66, 110, 116),  GradA = Color3.fromRGB(11, 14, 18), GradB = Color3.fromRGB(18, 40, 48) },
+	monochrome = { BgDark = Color3.fromRGB(16, 16, 16), Header = Color3.fromRGB(20, 20, 20), Border = Color3.fromRGB(54, 54, 54), Accent = Color3.fromRGB(205, 205, 205), TextMain = Color3.fromRGB(190, 190, 190), TextDim = Color3.fromRGB(142, 142, 142), TextMuted = Color3.fromRGB(98, 98, 98), GradA = Color3.fromRGB(14, 14, 14), GradB = Color3.fromRGB(34, 34, 34) },
+	matcha     = { BgDark = Color3.fromRGB(17, 19, 14), Header = Color3.fromRGB(21, 23, 17), Border = Color3.fromRGB(52, 60, 44), Accent = Color3.fromRGB(144, 184, 104), TextMain = Color3.fromRGB(178, 208, 150), TextDim = Color3.fromRGB(132, 154, 112), TextMuted = Color3.fromRGB(92, 106, 80),  GradA = Color3.fromRGB(15, 17, 13), GradB = Color3.fromRGB(34, 42, 27) },
+	bloodmoon  = { BgDark = Color3.fromRGB(14, 9, 10),  Header = Color3.fromRGB(18, 11, 12), Border = Color3.fromRGB(68, 30, 36), Accent = Color3.fromRGB(212, 46, 66),  TextMain = Color3.fromRGB(224, 118, 132), TextDim = Color3.fromRGB(164, 92, 102), TextMuted = Color3.fromRGB(110, 66, 74),   GradA = Color3.fromRGB(12, 8, 9),  GradB = Color3.fromRGB(52, 14, 20) },
+	graphite   = { BgDark = Color3.fromRGB(16, 16, 16), Header = Color3.fromRGB(20, 20, 20), Border = Color3.fromRGB(54, 54, 54), Accent = Color3.fromRGB(205, 205, 205), TextMain = Color3.fromRGB(190, 190, 190), TextDim = Color3.fromRGB(142, 142, 142), TextMuted = Color3.fromRGB(98, 98, 98), GradA = Color3.fromRGB(14, 14, 14), GradB = Color3.fromRGB(34, 34, 34) },
 }
 
-local lockinsense = { Version = "v11-console", Themes = Themes }
+local lockinsense = { Version = "v12-console", Themes = Themes }
 
 function lockinsense:GetThemes()
 	local names = {}
@@ -177,11 +177,12 @@ function lockinsense:Init(opts)
 		for k, v in pairs(opts.AssetUrls) do assetUrls[k] = v end
 	end
 
+	local forceRefresh = opts.RefreshAssets == true
 	local assets = {
-		terminal = ensureGitAsset(folder, "terminal", assetUrls.terminal),
-		settings = ensureGitAsset(folder, "settings", assetUrls.settings),
-		power    = ensureGitAsset(folder, "power",    assetUrls.power),
-		mascot   = ensureGitAsset(folder, "mascot",   assetUrls.mascot),
+		terminal = ensureGitAsset(folder, "terminal", assetUrls.terminal, forceRefresh),
+		settings = ensureGitAsset(folder, "settings", assetUrls.settings, forceRefresh),
+		power    = ensureGitAsset(folder, "power",    assetUrls.power,    forceRefresh),
+		mascot   = ensureGitAsset(folder, "mascot",   assetUrls.mascot,   forceRefresh),
 	}
 
 	local bindings = {}
@@ -284,20 +285,20 @@ function lockinsense:Init(opts)
 		if assetUri and assetUri ~= "" then
 			local ic = Instance.new("ImageLabel"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.new(0.5, 0, 0, 2); ic.AnchorPoint = Vector2.new(0.5, 0); ic.BackgroundTransparency = 1; ic.Image = assetUri; ic.ZIndex = 23; ic.Parent = b
 			if tintIcons then
-				bind(ic, "ImageColor3", colorKey or "TextMain")
+				bind(ic, "ImageColor3", colorKey or "Accent")
 			else
 				ic.ImageColor3 = Color3.new(1, 1, 1)
 			end
 		else
 			local gl = Instance.new("TextLabel"); gl.Size = UDim2.fromOffset(24, 20); gl.Position = UDim2.new(0.5, 0, 0, 2); gl.AnchorPoint = Vector2.new(0.5, 0); gl.BackgroundTransparency = 1; gl.Text = DefaultGlyphs[key] or "•"; gl.Font = Enum.Font.Code; gl.TextSize = 15; gl.ZIndex = 23; gl.Parent = b
-			bind(gl, "TextColor3", colorKey or "TextMain")
+			bind(gl, "TextColor3", colorKey or "Accent")
 		end
 		local tx = Instance.new("TextLabel"); tx.Size = UDim2.new(1, 0, 0, 14); tx.Position = UDim2.fromOffset(0, 24); tx.BackgroundTransparency = 1; tx.Text = label; tx.Font = Enum.Font.Gotham; tx.TextSize = 9; tx.ZIndex = 23; tx.Parent = b
 		bind(tx, "TextColor3", colorKey or "TextDim")
 		return b
 	end
-	local ConsoleDockBtn  = makeDockBtn("terminal", "terminal", 6)
-	local SettingsDockBtn = makeDockBtn("settings", "settings", 66)
+	local ConsoleDockBtn  = makeDockBtn("terminal", "terminal", 6,   "TextMain")
+	local SettingsDockBtn = makeDockBtn("settings", "settings", 66,  "TextMain")
 	local UnloadDockBtn   = makeDockBtn("power",    "power",    126, "Accent")
 
 	local MainFrame = Instance.new("Frame")
@@ -345,6 +346,7 @@ function lockinsense:Init(opts)
 	OutputScroll.Size = UDim2.new(1, -16, 1, -12); OutputScroll.Position = UDim2.fromOffset(10, 6)
 	OutputScroll.BackgroundTransparency = 1; OutputScroll.BorderSizePixel = 0; OutputScroll.ScrollBarThickness = 5; OutputScroll.ZIndex = 8
 	OutputScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y; OutputScroll.CanvasSize = UDim2.new(0, 0, 0, 0); OutputScroll.Parent = ContentClip
+	bind(OutputScroll, "ScrollBarImageColor3", "Accent")
 	local OutputLayout = Instance.new("UIListLayout"); OutputLayout.SortOrder = Enum.SortOrder.LayoutOrder; OutputLayout.Padding = UDim.new(0, 3); OutputLayout.Parent = OutputScroll
 
 	local InputFrame = Instance.new("Frame"); InputFrame.Size = UDim2.new(1, 0, 0, 30); InputFrame.Position = UDim2.new(0, 0, 1, -30); InputFrame.BorderSizePixel = 0; InputFrame.ZIndex = 8; InputFrame.Parent = MainFrame
@@ -492,7 +494,7 @@ function lockinsense:Init(opts)
 		local right = Instance.new("TextLabel")
 		right.Size = UDim2.new(1, -160, 1, 0); right.Position = UDim2.fromOffset(160, 0); right.BackgroundTransparency = 1; right.Text = descText; right.ZIndex = 9
 		right.Font = Enum.Font.Code; right.TextSize = 11; right.TextXAlignment = Enum.TextXAlignment.Left; right.TextTruncate = Enum.TextTruncate.AtEnd; right.Parent = row
-		right.TextColor3 = Colors.TextMain
+		right.TextColor3 = Colors.TextDim
 
 		table.insert(rowBindings, { left = left, right = right, colorKey = colorKey })
 	end
@@ -512,19 +514,19 @@ function lockinsense:Init(opts)
 		lbl.BackgroundTransparency = 1; lbl.Text = "> " .. tostring(text)
 		lbl.Font = Enum.Font.Code; lbl.TextSize = 11; lbl.TextXAlignment = Enum.TextXAlignment.Left; lbl.TextWrapped = true; lbl.Parent = OutputScroll
 
-		local colorKey = type(colorKeyOrColor) == "string" and colorKeyOrColor or nil
-		local fallbackColor = type(colorKeyOrColor) == "Color3" and colorKeyOrColor or Colors.TextMain
-		lbl.TextColor3 = colorKey and (Colors[colorKey] or Colors.TextMain) or fallbackColor
+		local colorKey = type(colorKeyOrColor) == "string" and colorKeyOrColor or "TextMain"
+		local fallbackColor = type(colorKeyOrColor) == "Color3" and colorKeyOrColor or (Colors[colorKey] or Colors.TextMain)
+		lbl.TextColor3 = Colors[colorKey] or fallbackColor
 		table.insert(logBindings, { lbl = lbl, key = colorKey })
 		queueScroll()
 	end
 
 	function api:LogRows(entries, optsOrDelay)
 		if type(entries) ~= "table" or self.Unloaded or not OutputScroll.Parent then return end
-		local batchSize = 10
+		local batchSize = 12
 		local stepDelay = 0
 		if type(optsOrDelay) == "table" then
-			batchSize = math.max(1, tonumber(optsOrDelay.batchSize) or 10)
+			batchSize = math.max(1, tonumber(optsOrDelay.batchSize) or 12)
 			stepDelay = math.max(0, tonumber(optsOrDelay.delay) or 0)
 		elseif type(optsOrDelay) == "number" then
 			stepDelay = math.max(0, optsOrDelay)
@@ -560,7 +562,7 @@ function lockinsense:Init(opts)
 				rb.left.TextColor3 = Colors[rb.colorKey] or Colors.TextMain
 			end
 			if rb.right and rb.right.Parent then
-				rb.right.TextColor3 = Colors.TextMain
+				rb.right.TextColor3 = Colors.TextDim
 			end
 		end
 		for _, lb in ipairs(logBindings) do
