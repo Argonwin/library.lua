@@ -121,21 +121,21 @@ local function makeDraggable(frame, handle)
 end
 
 local Themes = {
-	agent      = { BgDark = Color3.fromRGB(16, 12, 12), Header = Color3.fromRGB(22, 16, 16), Border = Color3.fromRGB(54, 42, 42), Accent = Color3.fromRGB(204, 72, 72),  TextMain = Color3.fromRGB(238, 238, 240), TextDim = Color3.fromRGB(160, 152, 152), TextMuted = Color3.fromRGB(108, 102, 102), GradA = Color3.fromRGB(14, 11, 11), GradB = Color3.fromRGB(38, 18, 18) },
-	obsidian   = { BgDark = Color3.fromRGB(15, 16, 19), Header = Color3.fromRGB(20, 21, 25), Border = Color3.fromRGB(48, 50, 58), Accent = Color3.fromRGB(122, 146, 232), TextMain = Color3.fromRGB(238, 238, 242), TextDim = Color3.fromRGB(154, 156, 166), TextMuted = Color3.fromRGB(104, 106, 116), GradA = Color3.fromRGB(13, 14, 17), GradB = Color3.fromRGB(28, 32, 46) },
-	emerald    = { BgDark = Color3.fromRGB(13, 17, 15), Header = Color3.fromRGB(17, 22, 19), Border = Color3.fromRGB(40, 54, 47), Accent = Color3.fromRGB(64, 192, 128),  TextMain = Color3.fromRGB(236, 240, 238), TextDim = Color3.fromRGB(148, 160, 154), TextMuted = Color3.fromRGB(98, 108, 103),  GradA = Color3.fromRGB(11, 15, 13), GradB = Color3.fromRGB(20, 40, 31) },
-	amethyst   = { BgDark = Color3.fromRGB(16, 14, 20), Header = Color3.fromRGB(21, 18, 26), Border = Color3.fromRGB(52, 44, 64), Accent = Color3.fromRGB(166, 114, 234), TextMain = Color3.fromRGB(238, 236, 242), TextDim = Color3.fromRGB(158, 150, 168), TextMuted = Color3.fromRGB(106, 100, 116), GradA = Color3.fromRGB(14, 12, 18), GradB = Color3.fromRGB(34, 24, 50) },
-	amber      = { BgDark = Color3.fromRGB(18, 15, 12), Header = Color3.fromRGB(24, 20, 15), Border = Color3.fromRGB(58, 49, 38), Accent = Color3.fromRGB(224, 160, 62),  TextMain = Color3.fromRGB(242, 238, 232), TextDim = Color3.fromRGB(166, 156, 140), TextMuted = Color3.fromRGB(112, 105, 94),  GradA = Color3.fromRGB(16, 13, 10), GradB = Color3.fromRGB(42, 32, 19) },
-	nord       = { BgDark = Color3.fromRGB(18, 21, 26), Header = Color3.fromRGB(23, 27, 33), Border = Color3.fromRGB(50, 58, 70), Accent = Color3.fromRGB(132, 186, 204), TextMain = Color3.fromRGB(236, 239, 244), TextDim = Color3.fromRGB(154, 162, 174), TextMuted = Color3.fromRGB(104, 112, 124), GradA = Color3.fromRGB(16, 19, 24), GradB = Color3.fromRGB(32, 40, 52) },
-	rose       = { BgDark = Color3.fromRGB(19, 14, 16), Header = Color3.fromRGB(24, 18, 21), Border = Color3.fromRGB(58, 42, 49), Accent = Color3.fromRGB(222, 106, 144), TextMain = Color3.fromRGB(242, 236, 239), TextDim = Color3.fromRGB(164, 148, 155), TextMuted = Color3.fromRGB(112, 99, 105),  GradA = Color3.fromRGB(16, 12, 14), GradB = Color3.fromRGB(44, 22, 32) },
-	cyber      = { BgDark = Color3.fromRGB(13, 16, 19), Header = Color3.fromRGB(17, 21, 25), Border = Color3.fromRGB(40, 54, 62), Accent = Color3.fromRGB(60, 206, 218),  TextMain = Color3.fromRGB(236, 242, 244), TextDim = Color3.fromRGB(146, 160, 165), TextMuted = Color3.fromRGB(96, 108, 112),  GradA = Color3.fromRGB(11, 14, 17), GradB = Color3.fromRGB(18, 38, 46) },
-	monochrome = { BgDark = Color3.fromRGB(16, 16, 17), Header = Color3.fromRGB(22, 22, 23), Border = Color3.fromRGB(52, 52, 54), Accent = Color3.fromRGB(210, 210, 214), TextMain = Color3.fromRGB(238, 238, 240), TextDim = Color3.fromRGB(156, 156, 160), TextMuted = Color3.fromRGB(104, 104, 108), GradA = Color3.fromRGB(14, 14, 15), GradB = Color3.fromRGB(32, 32, 34) },
-	matcha     = { BgDark = Color3.fromRGB(16, 18, 14), Header = Color3.fromRGB(21, 23, 18), Border = Color3.fromRGB(50, 56, 44), Accent = Color3.fromRGB(152, 192, 112), TextMain = Color3.fromRGB(238, 240, 234), TextDim = Color3.fromRGB(156, 162, 148), TextMuted = Color3.fromRGB(104, 110, 98),  GradA = Color3.fromRGB(14, 16, 12), GradB = Color3.fromRGB(32, 40, 26) },
-	bloodmoon  = { BgDark = Color3.fromRGB(15, 11, 12), Header = Color3.fromRGB(20, 14, 15), Border = Color3.fromRGB(62, 34, 39), Accent = Color3.fromRGB(220, 58, 76),  TextMain = Color3.fromRGB(240, 234, 235), TextDim = Color3.fromRGB(162, 142, 145), TextMuted = Color3.fromRGB(110, 94, 97),   GradA = Color3.fromRGB(13, 9, 10),  GradB = Color3.fromRGB(48, 15, 20) },
-	graphite   = { BgDark = Color3.fromRGB(16, 16, 17), Header = Color3.fromRGB(22, 22, 23), Border = Color3.fromRGB(52, 52, 54), Accent = Color3.fromRGB(210, 210, 214), TextMain = Color3.fromRGB(238, 238, 240), TextDim = Color3.fromRGB(156, 156, 160), TextMuted = Color3.fromRGB(104, 104, 108), GradA = Color3.fromRGB(14, 14, 15), GradB = Color3.fromRGB(32, 32, 34) },
+	agent      = { BgDark = Color3.fromRGB(16, 11, 11), Header = Color3.fromRGB(20, 14, 14), Border = Color3.fromRGB(52, 36, 36), Accent = Color3.fromRGB(195, 58, 58),  TextMain = Color3.fromRGB(235, 235, 238), TextDim = Color3.fromRGB(165, 162, 162), TextMuted = Color3.fromRGB(110, 106, 106), GradA = Color3.fromRGB(14, 10, 10), GradB = Color3.fromRGB(40, 16, 16) },
+	obsidian   = { BgDark = Color3.fromRGB(15, 16, 19), Header = Color3.fromRGB(19, 20, 24), Border = Color3.fromRGB(46, 48, 56), Accent = Color3.fromRGB(122, 146, 232), TextMain = Color3.fromRGB(235, 235, 238), TextDim = Color3.fromRGB(160, 162, 170), TextMuted = Color3.fromRGB(108, 110, 118), GradA = Color3.fromRGB(13, 14, 17), GradB = Color3.fromRGB(28, 32, 46) },
+	emerald    = { BgDark = Color3.fromRGB(13, 17, 15), Header = Color3.fromRGB(16, 21, 18), Border = Color3.fromRGB(40, 54, 47), Accent = Color3.fromRGB(64, 192, 128),  TextMain = Color3.fromRGB(235, 238, 236), TextDim = Color3.fromRGB(158, 166, 162), TextMuted = Color3.fromRGB(106, 112, 109), GradA = Color3.fromRGB(11, 15, 13), GradB = Color3.fromRGB(20, 40, 31) },
+	amethyst   = { BgDark = Color3.fromRGB(16, 14, 20), Header = Color3.fromRGB(20, 17, 25), Border = Color3.fromRGB(52, 44, 64), Accent = Color3.fromRGB(166, 114, 234), TextMain = Color3.fromRGB(235, 235, 238), TextDim = Color3.fromRGB(162, 158, 170), TextMuted = Color3.fromRGB(108, 106, 118), GradA = Color3.fromRGB(14, 12, 18), GradB = Color3.fromRGB(34, 24, 50) },
+	amber      = { BgDark = Color3.fromRGB(18, 15, 12), Header = Color3.fromRGB(23, 19, 15), Border = Color3.fromRGB(58, 49, 38), Accent = Color3.fromRGB(224, 160, 62),  TextMain = Color3.fromRGB(238, 236, 232), TextDim = Color3.fromRGB(166, 162, 156), TextMuted = Color3.fromRGB(114, 110, 105), GradA = Color3.fromRGB(16, 13, 10), GradB = Color3.fromRGB(42, 32, 19) },
+	nord       = { BgDark = Color3.fromRGB(18, 21, 26), Header = Color3.fromRGB(22, 26, 32), Border = Color3.fromRGB(50, 58, 70), Accent = Color3.fromRGB(132, 186, 204), TextMain = Color3.fromRGB(235, 238, 242), TextDim = Color3.fromRGB(158, 164, 172), TextMuted = Color3.fromRGB(106, 112, 120), GradA = Color3.fromRGB(16, 19, 24), GradB = Color3.fromRGB(32, 40, 52) },
+	rose       = { BgDark = Color3.fromRGB(19, 14, 16), Header = Color3.fromRGB(24, 18, 21), Border = Color3.fromRGB(58, 42, 49), Accent = Color3.fromRGB(222, 106, 144), TextMain = Color3.fromRGB(238, 235, 236), TextDim = Color3.fromRGB(166, 160, 163), TextMuted = Color3.fromRGB(114, 108, 111), GradA = Color3.fromRGB(16, 12, 14), GradB = Color3.fromRGB(44, 22, 32) },
+	cyber      = { BgDark = Color3.fromRGB(13, 16, 19), Header = Color3.fromRGB(16, 20, 24), Border = Color3.fromRGB(40, 54, 62), Accent = Color3.fromRGB(60, 206, 218),  TextMain = Color3.fromRGB(235, 238, 240), TextDim = Color3.fromRGB(158, 166, 168), TextMuted = Color3.fromRGB(106, 112, 115), GradA = Color3.fromRGB(11, 14, 17), GradB = Color3.fromRGB(18, 38, 46) },
+	monochrome = { BgDark = Color3.fromRGB(16, 16, 17), Header = Color3.fromRGB(21, 21, 22), Border = Color3.fromRGB(52, 52, 54), Accent = Color3.fromRGB(210, 210, 214), TextMain = Color3.fromRGB(235, 235, 238), TextDim = Color3.fromRGB(160, 160, 164), TextMuted = Color3.fromRGB(108, 108, 112), GradA = Color3.fromRGB(14, 14, 15), GradB = Color3.fromRGB(32, 32, 34) },
+	matcha     = { BgDark = Color3.fromRGB(16, 18, 14), Header = Color3.fromRGB(20, 22, 17), Border = Color3.fromRGB(50, 56, 44), Accent = Color3.fromRGB(152, 192, 112), TextMain = Color3.fromRGB(236, 238, 234), TextDim = Color3.fromRGB(160, 164, 156), TextMuted = Color3.fromRGB(108, 112, 104), GradA = Color3.fromRGB(14, 16, 12), GradB = Color3.fromRGB(32, 40, 26) },
+	bloodmoon  = { BgDark = Color3.fromRGB(15, 11, 12), Header = Color3.fromRGB(19, 14, 15), Border = Color3.fromRGB(62, 34, 39), Accent = Color3.fromRGB(220, 58, 76),  TextMain = Color3.fromRGB(238, 234, 235), TextDim = Color3.fromRGB(164, 158, 159), TextMuted = Color3.fromRGB(112, 106, 107), GradA = Color3.fromRGB(13, 9, 10),  GradB = Color3.fromRGB(48, 15, 20) },
+	graphite   = { BgDark = Color3.fromRGB(16, 16, 17), Header = Color3.fromRGB(21, 21, 22), Border = Color3.fromRGB(52, 52, 54), Accent = Color3.fromRGB(210, 210, 214), TextMain = Color3.fromRGB(235, 235, 238), TextDim = Color3.fromRGB(160, 160, 164), TextMuted = Color3.fromRGB(108, 108, 112), GradA = Color3.fromRGB(14, 14, 15), GradB = Color3.fromRGB(32, 32, 34) },
 }
 
-local lockinsense = { Version = "v13-winhvh", Themes = Themes }
+local lockinsense = { Version = "v14-winhvh", Themes = Themes }
 
 function lockinsense:GetThemes()
 	local names = {}
@@ -215,11 +215,11 @@ function lockinsense:Init(opts)
 
 	local ConsolePill = Instance.new("TextButton")
 	ConsolePill.Name = "ConsolePill"
-	ConsolePill.Size = UDim2.fromOffset(72, 18)
+	ConsolePill.Size = UDim2.fromOffset(68, 17)
 	ConsolePill.Position = UDim2.new(0.5, 0, 0, -24)
 	ConsolePill.AnchorPoint = Vector2.new(0.5, 0)
-	ConsolePill.BackgroundColor3 = Color3.fromRGB(20, 18, 18)
-	ConsolePill.TextColor3 = Color3.fromRGB(238, 238, 240)
+	ConsolePill.BackgroundColor3 = Color3.fromRGB(18, 17, 17)
+	ConsolePill.TextColor3 = Color3.fromRGB(235, 235, 238)
 	ConsolePill.BackgroundTransparency = 1
 	ConsolePill.TextTransparency = 1
 	ConsolePill.BorderSizePixel = 0
@@ -230,11 +230,11 @@ function lockinsense:Init(opts)
 	ConsolePill.ZIndex = 25
 	ConsolePill.Parent = ScreenGui
 	local PillStroke = Instance.new("UIStroke")
-	PillStroke.Color = Color3.fromRGB(58, 54, 54)
+	PillStroke.Color = Color3.fromRGB(54, 52, 52)
 	PillStroke.Thickness = 1
 	PillStroke.Transparency = 1
 	PillStroke.Parent = ConsolePill
-	Instance.new("UICorner", ConsolePill).CornerRadius = UDim.new(0, 3)
+	Instance.new("UICorner", ConsolePill).CornerRadius = UDim.new(0, 2)
 
 	local LoaderFrame = Instance.new("Frame")
 	LoaderFrame.Size = UDim2.fromOffset(310, 175)
@@ -268,27 +268,27 @@ function lockinsense:Init(opts)
 
 	local TopDock = Instance.new("Frame")
 	TopDock.Name = "TopDock"
-	TopDock.Size = UDim2.fromOffset(172, 56)
-	TopDock.Position = UDim2.new(0.5, 0, 0, 28)
+	TopDock.Size = UDim2.fromOffset(162, 50)
+	TopDock.Position = UDim2.new(0.5, 0, 0, 26)
 	TopDock.AnchorPoint = Vector2.new(0.5, 0)
-	TopDock.BackgroundColor3 = Color3.fromRGB(22, 20, 20)
+	TopDock.BackgroundColor3 = Color3.fromRGB(18, 17, 17)
 	TopDock.BackgroundTransparency = 0.05
 	TopDock.BorderSizePixel = 0
 	TopDock.Visible = false
 	TopDock.ZIndex = 22
 	TopDock.Parent = ScreenGui
 	local DockStroke = Instance.new("UIStroke")
-	DockStroke.Color = Color3.fromRGB(64, 60, 60)
+	DockStroke.Color = Color3.fromRGB(58, 56, 56)
 	DockStroke.Thickness = 1
 	DockStroke.Parent = TopDock
-	Instance.new("UICorner", TopDock).CornerRadius = UDim.new(0, 3)
+	Instance.new("UICorner", TopDock).CornerRadius = UDim.new(0, 2)
 
 	local function makeDockBtn(key, x)
 		local b = Instance.new("TextButton")
-		b.Size = UDim2.fromOffset(48, 34)
+		b.Size = UDim2.fromOffset(44, 28)
 		b.Position = UDim2.fromOffset(x, 6)
-		b.BackgroundColor3 = Color3.fromRGB(34, 32, 32)
-		b.BackgroundTransparency = 0.35
+		b.BackgroundColor3 = Color3.fromRGB(32, 31, 31)
+		b.BackgroundTransparency = 0.25
 		b.BorderSizePixel = 0
 		b.Text = ""
 		b.ZIndex = 23
@@ -298,7 +298,7 @@ function lockinsense:Init(opts)
 		local assetUri = assets[key]
 		if assetUri and assetUri ~= "" then
 			local ic = Instance.new("ImageLabel")
-			ic.Size = UDim2.fromOffset(18, 18)
+			ic.Size = UDim2.fromOffset(16, 16)
 			ic.Position = UDim2.fromScale(0.5, 0.5)
 			ic.AnchorPoint = Vector2.new(0.5, 0.5)
 			ic.BackgroundTransparency = 1
@@ -312,20 +312,20 @@ function lockinsense:Init(opts)
 			gl.BackgroundTransparency = 1
 			gl.Text = DefaultGlyphs[key] or "•"
 			gl.Font = Enum.Font.Code
-			gl.TextSize = 14
-			gl.TextColor3 = Color3.fromRGB(240, 240, 242)
+			gl.TextSize = 13
+			gl.TextColor3 = Color3.fromRGB(238, 238, 240)
 			gl.ZIndex = 24
 			gl.Parent = b
 		end
 		return b
 	end
-	local ConsoleDockBtn  = makeDockBtn("terminal", 8)
-	local SettingsDockBtn = makeDockBtn("settings", 62)
-	local UnloadDockBtn   = makeDockBtn("power",    116)
+	local ConsoleDockBtn  = makeDockBtn("terminal", 7)
+	local SettingsDockBtn = makeDockBtn("settings", 59)
+	local UnloadDockBtn   = makeDockBtn("power",    111)
 
 	local DockHint = Instance.new("TextLabel")
-	DockHint.Size = UDim2.new(1, -12, 0, 12)
-	DockHint.Position = UDim2.fromOffset(6, 42)
+	DockHint.Size = UDim2.new(1, -14, 0, 11)
+	DockHint.Position = UDim2.fromOffset(7, 36)
 	DockHint.BackgroundTransparency = 1
 	DockHint.Text = "console select"
 	DockHint.Font = Enum.Font.Gotham
@@ -337,7 +337,7 @@ function lockinsense:Init(opts)
 
 	local MainFrame = Instance.new("Frame")
 	MainFrame.Name = "MainFrame"
-	MainFrame.Size = UDim2.fromOffset(560, 315)
+	MainFrame.Size = UDim2.fromOffset(540, 295)
 	MainFrame.Position = UDim2.fromScale(0.5, 0.5)
 	MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	MainFrame.BorderSizePixel = 0
@@ -349,58 +349,133 @@ function lockinsense:Init(opts)
 	local MainStroke = Instance.new("UIStroke"); MainStroke.Thickness = 1; MainStroke.Parent = MainFrame
 	bind(MainStroke, "Color", "Border")
 
-	local Header = Instance.new("Frame"); Header.Size = UDim2.new(1, 0, 0, 30); Header.BorderSizePixel = 0; Header.ZIndex = 8; Header.Parent = MainFrame
+	local Header = Instance.new("Frame"); Header.Size = UDim2.new(1, 0, 0, 28); Header.BorderSizePixel = 0; Header.ZIndex = 8; Header.Parent = MainFrame
 	bind(Header, "BackgroundColor3", "Header")
 	makeDraggable(MainFrame, Header)
 	local HeaderLine = Instance.new("Frame"); HeaderLine.Size = UDim2.new(1, 0, 0, 1); HeaderLine.Position = UDim2.new(0, 0, 1, -1); HeaderLine.BorderSizePixel = 0; HeaderLine.ZIndex = 9; HeaderLine.Parent = Header
 	bind(HeaderLine, "BackgroundColor3", "Border")
 
-	local TitleLabel = Instance.new("TextLabel"); TitleLabel.Size = UDim2.new(0.56, 0, 1, 0); TitleLabel.Position = UDim2.fromOffset(12, 0); TitleLabel.BackgroundTransparency = 1; TitleLabel.RichText = true; TitleLabel.ZIndex = 9
+	local TitleLabel = Instance.new("TextLabel"); TitleLabel.Size = UDim2.new(0.56, 0, 1, 0); TitleLabel.Position = UDim2.fromOffset(10, 0); TitleLabel.BackgroundTransparency = 1; TitleLabel.RichText = true; TitleLabel.ZIndex = 9
 	TitleLabel.Text = string.format('<b>%s</b> : %s', opts.Title or "Winhvh", username)
 	TitleLabel.Font = Enum.Font.Gotham; TitleLabel.TextSize = 11; TitleLabel.TextXAlignment = Enum.TextXAlignment.Left; TitleLabel.Parent = Header
 	bind(TitleLabel, "TextColor3", "TextMain")
 
 	local TagLabel = Instance.new("TextLabel"); TagLabel.Size = UDim2.new(0.32, 0, 1, 0); TagLabel.Position = UDim2.new(0.56, 0, 0, 0); TagLabel.BackgroundTransparency = 1; TagLabel.ZIndex = 9
-	TagLabel.Text = opts.Tag or "CONSOLE"; TagLabel.Font = Enum.Font.GothamBold; TagLabel.TextSize = 10; TagLabel.TextXAlignment = Enum.TextXAlignment.Right; TagLabel.TextTruncate = Enum.TextTruncate.AtEnd; TagLabel.Parent = Header
+	TagLabel.Text = opts.Tag or "CONSOLE"; TagLabel.Font = Enum.Font.GothamBold; TagLabel.TextSize = 9; TagLabel.TextXAlignment = Enum.TextXAlignment.Right; TagLabel.TextTruncate = Enum.TextTruncate.AtEnd; TagLabel.Parent = Header
 	bind(TagLabel, "TextColor3", "Accent")
 
-	local MinBtn = Instance.new("TextButton"); MinBtn.Size = UDim2.fromOffset(22, 30); MinBtn.Position = UDim2.new(1, -44, 0, 0); MinBtn.BackgroundTransparency = 1; MinBtn.Text = "–"; MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 14; MinBtn.ZIndex = 9; MinBtn.Parent = Header; bind(MinBtn, "TextColor3", "TextDim")
-	local MaxBtn = Instance.new("TextButton"); MaxBtn.Size = UDim2.fromOffset(22, 30); MaxBtn.Position = UDim2.new(1, -22, 0, 0); MaxBtn.BackgroundTransparency = 1; MaxBtn.Text = "+"; MaxBtn.Font = Enum.Font.GothamBold; MaxBtn.TextSize = 14; MaxBtn.ZIndex = 9; MaxBtn.Parent = Header; bind(MaxBtn, "TextColor3", "TextDim")
+	local MinBtn = Instance.new("TextButton"); MinBtn.Size = UDim2.fromOffset(22, 28); MinBtn.Position = UDim2.new(1, -44, 0, 0); MinBtn.BackgroundTransparency = 1; MinBtn.Text = "–"; MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 13; MinBtn.ZIndex = 9; MinBtn.Parent = Header; bind(MinBtn, "TextColor3", "TextDim")
+	local MaxBtn = Instance.new("TextButton"); MaxBtn.Size = UDim2.fromOffset(22, 28); MaxBtn.Position = UDim2.new(1, -22, 0, 0); MaxBtn.BackgroundTransparency = 1; MaxBtn.Text = "+"; MaxBtn.Font = Enum.Font.GothamBold; MaxBtn.TextSize = 13; MaxBtn.ZIndex = 9; MaxBtn.Parent = Header; bind(MaxBtn, "TextColor3", "TextDim")
 
 	local ContentClip = Instance.new("Frame")
 	ContentClip.Name = "ContentClip"
-	ContentClip.Size = UDim2.new(1, 0, 1, -58)
-	ContentClip.Position = UDim2.fromOffset(0, 30)
+	ContentClip.Size = UDim2.new(1, 0, 1, -54)
+	ContentClip.Position = UDim2.fromOffset(0, 28)
 	ContentClip.BackgroundTransparency = 1
 	ContentClip.ClipsDescendants = true
 	ContentClip.ZIndex = 7
 	ContentClip.Parent = MainFrame
 
 	local OutputScroll = Instance.new("ScrollingFrame")
-	OutputScroll.Size = UDim2.new(1, -12, 1, -10)
-	OutputScroll.Position = UDim2.fromOffset(8, 5)
+	OutputScroll.Size = UDim2.new(1, -14, 1, -8)
+	OutputScroll.Position = UDim2.fromOffset(8, 4)
 	OutputScroll.BackgroundTransparency = 1
 	OutputScroll.BorderSizePixel = 0
-	OutputScroll.ScrollBarThickness = 4
-	OutputScroll.ScrollBarImageTransparency = 0.25
+	OutputScroll.ScrollBarThickness = 0
+	OutputScroll.ScrollBarImageTransparency = 1
 	OutputScroll.ElasticBehavior = Enum.ElasticBehavior.Never
 	OutputScroll.ZIndex = 8
 	OutputScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	OutputScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 	OutputScroll.Parent = ContentClip
-	bind(OutputScroll, "ScrollBarImageColor3", "Accent")
 	local OutputLayout = Instance.new("UIListLayout"); OutputLayout.SortOrder = Enum.SortOrder.LayoutOrder; OutputLayout.Padding = UDim.new(0, 2); OutputLayout.Parent = OutputScroll
 
-	local InputFrame = Instance.new("Frame"); InputFrame.Size = UDim2.new(1, 0, 0, 28); InputFrame.Position = UDim2.new(0, 0, 1, -28); InputFrame.BorderSizePixel = 0; InputFrame.ZIndex = 8; InputFrame.Parent = MainFrame
+	local ScrollTrack = Instance.new("Frame")
+	ScrollTrack.Name = "CustomScrollTrack"
+	ScrollTrack.Size = UDim2.new(0, 3, 1, -8)
+	ScrollTrack.Position = UDim2.new(1, -5, 0, 4)
+	ScrollTrack.BackgroundColor3 = Color3.fromRGB(32, 30, 30)
+	ScrollTrack.BackgroundTransparency = 0.4
+	ScrollTrack.BorderSizePixel = 0
+	ScrollTrack.Visible = false
+	ScrollTrack.ZIndex = 10
+	ScrollTrack.Parent = ContentClip
+
+	local ScrollThumb = Instance.new("TextButton")
+	ScrollThumb.Name = "CustomScrollThumb"
+	ScrollThumb.Size = UDim2.new(1, 0, 0, 24)
+	ScrollThumb.Position = UDim2.new(0, 0, 0, 0)
+	ScrollThumb.BorderSizePixel = 0
+	ScrollThumb.Text = ""
+	ScrollThumb.AutoButtonColor = false
+	ScrollThumb.ZIndex = 11
+	ScrollThumb.Parent = ScrollTrack
+	bind(ScrollThumb, "BackgroundColor3", "Accent")
+
+	local draggingThumb = false
+	local thumbDragStartY = 0
+	local thumbStartCanvasY = 0
+
+	local function syncScrollbar()
+		if not OutputScroll.Parent then return end
+		local viewH = OutputScroll.AbsoluteWindowSize.Y
+		local canvasH = OutputScroll.AbsoluteCanvasSize.Y
+		local trackH = ScrollTrack.AbsoluteSize.Y
+		if viewH <= 0 or canvasH <= viewH + 1 or trackH <= 0 then
+			ScrollTrack.Visible = false
+			return
+		end
+		ScrollTrack.Visible = true
+		local ratio = math.clamp(viewH / canvasH, 0.14, 1)
+		local thumbH = math.max(18, math.floor(trackH * ratio))
+		local maxCanvas = math.max(1, canvasH - viewH)
+		local maxThumbTravel = math.max(1, trackH - thumbH)
+		local pct = math.clamp(OutputScroll.CanvasPosition.Y / maxCanvas, 0, 1)
+		ScrollThumb.Size = UDim2.new(1, 0, 0, thumbH)
+		ScrollThumb.Position = UDim2.new(0, 0, 0, math.floor(maxThumbTravel * pct))
+	end
+
+	ScrollThumb.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			draggingThumb = true
+			thumbDragStartY = input.Position.Y
+			thumbStartCanvasY = OutputScroll.CanvasPosition.Y
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			draggingThumb = false
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if not draggingThumb then return end
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			local viewH = OutputScroll.AbsoluteWindowSize.Y
+			local canvasH = OutputScroll.AbsoluteCanvasSize.Y
+			local trackH = ScrollTrack.AbsoluteSize.Y
+			local thumbH = ScrollThumb.AbsoluteSize.Y
+			local maxCanvas = math.max(0, canvasH - viewH)
+			local maxThumbTravel = math.max(1, trackH - thumbH)
+			local deltaCanvas = ((input.Position.Y - thumbDragStartY) / maxThumbTravel) * maxCanvas
+			OutputScroll.CanvasPosition = Vector2.new(0, math.clamp(thumbStartCanvasY + deltaCanvas, 0, maxCanvas))
+			syncScrollbar()
+		end
+	end)
+
+	OutputScroll:GetPropertyChangedSignal("CanvasPosition"):Connect(syncScrollbar)
+	OutputScroll:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(syncScrollbar)
+	OutputScroll:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(syncScrollbar)
+
+	local InputFrame = Instance.new("Frame"); InputFrame.Size = UDim2.new(1, 0, 0, 26); InputFrame.Position = UDim2.new(0, 0, 1, -26); InputFrame.BorderSizePixel = 0; InputFrame.ZIndex = 8; InputFrame.Parent = MainFrame
 	bind(InputFrame, "BackgroundColor3", "Header")
 	local InputLine = Instance.new("Frame"); InputLine.Size = UDim2.new(1, 0, 0, 1); InputLine.BorderSizePixel = 0; InputLine.ZIndex = 9; InputLine.Parent = InputFrame
 	bind(InputLine, "BackgroundColor3", "Border")
 
 	local CommandBox = Instance.new("TextBox")
-	CommandBox.Size = UDim2.new(1, -24, 1, 0); CommandBox.Position = UDim2.fromOffset(12, 0); CommandBox.BackgroundTransparency = 1; CommandBox.ZIndex = 9
+	CommandBox.Size = UDim2.new(1, -20, 1, 0); CommandBox.Position = UDim2.fromOffset(10, 0); CommandBox.BackgroundTransparency = 1; CommandBox.ZIndex = 9
 	CommandBox.PlaceholderText = "type a command... (>help)"
 	CommandBox.Text = ""; CommandBox.Font = Enum.Font.Code; CommandBox.TextSize = 11; CommandBox.TextXAlignment = Enum.TextXAlignment.Left; CommandBox.ClearTextOnFocus = false; CommandBox.Parent = InputFrame
-	bind(CommandBox, "TextColor3", "TextMain"); bind(CommandBox, "PlaceholderColor3", "TextMuted")
+	bind(CommandBox, "TextColor3", "Accent"); bind(CommandBox, "PlaceholderColor3", "TextMuted")
 
 	local mascotAllowed = isOwner() and assets.mascot ~= ""
 	local mascotEnabled = mascotAllowed and OwnerLock.MascotEnabled
@@ -503,6 +578,7 @@ function lockinsense:Init(opts)
 			scrollQueued = false
 			if OutputScroll.Parent then
 				OutputScroll.CanvasPosition = Vector2.new(0, OutputScroll.AbsoluteCanvasSize.Y)
+				syncScrollbar()
 			end
 		end)
 	end
@@ -511,7 +587,7 @@ function lockinsense:Init(opts)
 		if type(accentOrKey) == "string" and Colors[accentOrKey] then
 			return accentOrKey
 		end
-		return accentOrKey and "Accent" or "Accent"
+		return "TextMain"
 	end
 
 	local function addRow(cmdText, descText, accentOrKey)
@@ -536,7 +612,7 @@ function lockinsense:Init(opts)
 		local right = Instance.new("TextLabel")
 		right.Size = UDim2.new(1, -156, 1, 0); right.Position = UDim2.fromOffset(156, 0); right.BackgroundTransparency = 1; right.Text = descText; right.ZIndex = 9
 		right.Font = Enum.Font.Code; right.TextSize = 11; right.TextXAlignment = Enum.TextXAlignment.Left; right.TextTruncate = Enum.TextTruncate.AtEnd; right.Parent = row
-		right.TextColor3 = Colors[colorKey]
+		right.TextColor3 = Colors.TextMain
 
 		table.insert(rowBindings, { left = left, right = right, colorKey = colorKey })
 	end
@@ -546,6 +622,7 @@ function lockinsense:Init(opts)
 		table.clear(rowBindings)
 		table.clear(logBindings)
 		lineOrder = 0
+		syncScrollbar()
 	end
 
 	function api:Log(text, colorKeyOrColor)
@@ -600,9 +677,8 @@ function lockinsense:Init(opts)
 			if entry.inst and entry.inst.Parent then entry.inst[entry.prop] = Colors[entry.key] end
 		end
 		for _, rb in ipairs(rowBindings) do
-			local c = Colors[rb.colorKey] or Colors.Accent
-			if rb.left and rb.left.Parent then rb.left.TextColor3 = c end
-			if rb.right and rb.right.Parent then rb.right.TextColor3 = c end
+			if rb.left and rb.left.Parent then rb.left.TextColor3 = Colors[rb.colorKey] or Colors.TextMain end
+			if rb.right and rb.right.Parent then rb.right.TextColor3 = Colors.TextMain end
 		end
 		for _, lb in ipairs(logBindings) do
 			if lb.lbl and lb.lbl.Parent and lb.key then
@@ -661,7 +737,7 @@ function lockinsense:Init(opts)
 	end
 
 	ConsolePill.MouseButton1Click:Connect(function() setDockOpen(not TopDock.Visible) end)
-	ConsoleDockBtn.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible; setDockOpen(false) end)
+	ConsoleDockBtn.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible; setDockOpen(false); task.defer(syncScrollbar) end)
 	SettingsDockBtn.MouseButton1Click:Connect(function()
 		MainFrame.Visible = true
 		setDockOpen(false)
@@ -674,16 +750,18 @@ function lockinsense:Init(opts)
 	UnloadDockBtn.MouseButton1Click:Connect(function() setDockOpen(false); api:UnloadAll() end)
 
 	local minimized, expanded = false, false
-	local normalSize = UDim2.fromOffset(560, 315)
-	local expandedSize = UDim2.fromOffset(690, 415)
-	local miniSize = UDim2.fromOffset(560, 30)
+	local normalSize = UDim2.fromOffset(540, 295)
+	local expandedSize = UDim2.fromOffset(680, 405)
+	local miniSize = UDim2.fromOffset(540, 28)
 
 	local function applyWindowState()
 		local targetSize = minimized and miniSize or (expanded and expandedSize or normalSize)
 		ContentClip.Visible = not minimized
 		InputFrame.Visible = not minimized
 		MainFrame.ClipsDescendants = true
-		TweenService:Create(MainFrame, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Size = targetSize }):Play()
+		local tw = TweenService:Create(MainFrame, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { Size = targetSize })
+		tw.Completed:Connect(syncScrollbar)
+		tw:Play()
 	end
 
 	MinBtn.MouseButton1Click:Connect(function()
@@ -700,7 +778,7 @@ function lockinsense:Init(opts)
 	api:RegisterConnection(UserInputService.InputBegan:Connect(function(input, gp)
 		if api.Unloaded or gp then return end
 		if input.KeyCode == keybind then
-			if TopDock.Visible then setDockOpen(false) else MainFrame.Visible = not MainFrame.Visible end
+			if TopDock.Visible then setDockOpen(false) else MainFrame.Visible = not MainFrame.Visible; task.defer(syncScrollbar) end
 		end
 	end))
 
@@ -712,6 +790,8 @@ function lockinsense:Init(opts)
 		local lower = string.lower(trimmed)
 		local parts = lower:split(" ")
 		local cmd = parts[1]
+
+		api:Log(raw, "Accent")
 
 		if api.Commands[lower] then
 			api.Commands[lower](parts, api, trimmed)
