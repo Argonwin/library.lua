@@ -21,7 +21,9 @@ local OwnerLock = {
 	MascotSize = UDim2.new(1, 0, 1, 0),
 	MascotOffset = Vector2.new(0, 0),
 	CornerAnchor = Vector2.new(0, 1),
-	CornerPosition = UDim2.new(0, 16, 1, -16),
+	CornerPosition = UDim2.new(0, 18, 1, -18),
+	CornerSize = UDim2.fromOffset(260, 340),
+	AttachedSize = UDim2.fromOffset(132, 176),
 	MascotTransparency = 0.52,
 	MascotEnabled = true,
 }
@@ -113,6 +115,38 @@ local AtlasIcons = {
 	unload   = { id = "rbxassetid://3926305904", offset = Vector2.new(924, 724), size = Vector2.new(36, 36) },
 }
 
+local DefaultDescriptions = {
+	help = "- Show this command list",
+	clear = "- Clear console output",
+	settings = "- Show console settings & cfg",
+	themes = "- List all 12 themes",
+	theme = "- Switch active theme",
+	savetheme = "- Save default theme",
+	players = "- List all players in server",
+	list_cfg = "- List saved configs",
+	save = "- Save config",
+	load = "- Load config",
+	del = "- Delete config",
+	mascot = "- background / attached / corner / alpha",
+	unload = "- Unload console & cleanup",
+	custom_cmd = "- Custom script command",
+	theme_current = "current: ",
+	theme_switch = "- switch active theme",
+	savetheme_desc = "- save current default theme",
+	save_cfg = "- save config file",
+	load_cfg = "- load config file",
+	del_cfg = "- delete config file",
+	list_cfg_desc = "- list saved configs",
+	mascot_desc = "- toggle / mode / reset mascot",
+	credits_desc = "- ",
+	theme_active = "- active",
+	theme_item = "- theme",
+	player_you = "- you",
+	player_other = "- player",
+	config_item = "- config",
+	cleared_log = "Log cleared.",
+}
+
 local lockinsense = { Version = "v11-console", Themes = Themes }
 
 function lockinsense:GetThemes()
@@ -129,6 +163,12 @@ function lockinsense:Init(opts)
 	local guiName = opts.Name or "LockinSenseUI"
 	local parent = getParentGui()
 	if parent:FindFirstChild(guiName) then parent[guiName]:Destroy() end
+
+	local Descriptions = {}
+	for k, v in pairs(DefaultDescriptions) do Descriptions[k] = v end
+	if type(opts.Descriptions) == "table" then
+		for k, v in pairs(opts.Descriptions) do Descriptions[k] = tostring(v) end
+	end
 
 	local function ensureFolders()
 		if not makefolder or not isfolder then return end
@@ -151,6 +191,7 @@ function lockinsense:Init(opts)
 
 	local bindings = {}
 	local rowBindings = {}
+	local logBindings = {}
 	local function bind(inst, prop, key)
 		table.insert(bindings, { inst = inst, prop = prop, key = key })
 		inst[prop] = Colors[key]
@@ -320,11 +361,11 @@ function lockinsense:Init(opts)
 	if mascotMode ~= "background" and mascotMode ~= "corner" and mascotMode ~= "attached" then
 		mascotMode = "background"
 	end
-	local mascotOffset = OwnerLock.MascotOffset
 	local mascotAlpha = math.clamp(tonumber(OwnerLock.MascotTransparency) or 0.52, 0, 1)
 
 	local MascotFrame = Instance.new("ImageLabel")
 	MascotFrame.Name = "OwnerMascot"
+	MascotFrame.Active = false
 	MascotFrame.BackgroundTransparency = 1
 	MascotFrame.ScaleType = Enum.ScaleType.Fit
 	MascotFrame.Image = mascotAllowed and ownerAsset or ""
@@ -341,13 +382,12 @@ function lockinsense:Init(opts)
 	MascotShade.Rotation = 90
 	MascotShade.Parent = MascotFrame
 
-	local syncingMascot = false
 	local function syncMascot()
 		if not mascotAllowed then
 			MascotFrame.Visible = false
 			return
 		end
-		syncingMascot = true
+		MascotFrame.Active = false
 		if mascotMode == "background" then
 			MascotFrame.Parent = ContentClip
 			MascotFrame.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -362,31 +402,30 @@ function lockinsense:Init(opts)
 			MascotFrame.Parent = ScreenGui
 			MascotFrame.AnchorPoint = OwnerLock.CornerAnchor
 			MascotFrame.Position = OwnerLock.CornerPosition
-			MascotFrame.Size = UDim2.fromOffset(145, 195)
+			MascotFrame.Size = OwnerLock.CornerSize
 			MascotFrame.ScaleType = Enum.ScaleType.Fit
 			MascotFrame.ImageTransparency = 0.04
 			MascotFrame.ZIndex = 16
 			MascotShade.Enabled = false
 			MascotFrame.Visible = MainFrame.Visible and mascotEnabled
 		else
-			MascotFrame.Parent = ScreenGui
-			local absPos = MainFrame.AbsolutePosition
-			local absSize = MainFrame.AbsoluteSize
-			MascotFrame.AnchorPoint = Vector2.new(0, 0)
-			MascotFrame.Position = UDim2.fromOffset(absPos.X + absSize.X - 135 + mascotOffset.X, absPos.Y - 165 + mascotOffset.Y)
-			MascotFrame.Size = UDim2.fromOffset(145, 195)
+			MascotFrame.Parent = ContentClip
+			MascotFrame.AnchorPoint = Vector2.new(1, 1)
+			MascotFrame.Position = UDim2.new(1, -8, 1, -6)
+			MascotFrame.Size = OwnerLock.AttachedSize
 			MascotFrame.ScaleType = Enum.ScaleType.Fit
-			MascotFrame.ImageTransparency = 0.04
-			MascotFrame.ZIndex = 16
+			MascotFrame.ImageTransparency = 0.08
+			MascotFrame.ZIndex = 6
 			MascotShade.Enabled = false
 			MascotFrame.Visible = MainFrame.Visible and mascotEnabled
 		end
-		syncingMascot = false
 	end
 
 	local api = {
 		ScreenGui = ScreenGui,
 		Commands = {},
+		CommandDescriptions = {},
+		Descriptions = Descriptions,
 		Cleanups = {},
 		Connections = {},
 		Threads = {},
@@ -395,6 +434,16 @@ function lockinsense:Init(opts)
 		Credits = opts.Credits or { opts.Title or "LockinSense", opts.Credit or "created by hxdwp" },
 		Unloaded = false,
 	}
+
+	function api:RegisterCommand(name, desc, fn)
+		local key = string.lower(tostring(name or ""))
+		if key == "" or type(fn) ~= "function" then return false end
+		self.Commands[key] = fn
+		if desc ~= nil then
+			self.CommandDescriptions[key] = tostring(desc)
+		end
+		return true
+	end
 
 	function api:RegisterCleanup(fn) if type(fn) == "function" then table.insert(self.Cleanups, fn) end end
 	function api:RegisterConnection(c) if c and typeof(c) == "RBXScriptConnection" then table.insert(self.Connections, c) end end
@@ -410,36 +459,6 @@ function lockinsense:Init(opts)
 		for _, t in ipairs(self.Threads) do pcall(task.cancel, t) end
 		table.clear(self.Threads)
 		pcall(function() if ScreenGui and ScreenGui.Parent then ScreenGui:Destroy() end end)
-	end
-
-	do
-		local dragging, dragInput, dragStart, startPos, startOffset
-		MascotFrame.Active = true
-		MascotFrame.InputBegan:Connect(function(input)
-			if not mascotAllowed or mascotMode == "background" then return end
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				dragging = true; dragStart = input.Position; startPos = MascotFrame.Position; startOffset = mascotOffset
-				input.Changed:Connect(function()
-					if input.UserInputState == Enum.UserInputState.End then dragging = false end
-				end)
-			end
-		end)
-		MascotFrame.InputChanged:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				dragInput = input
-			end
-		end)
-		api:RegisterConnection(UserInputService.InputChanged:Connect(function(input)
-			if input == dragInput and dragging and not syncingMascot then
-				local d = input.Position - dragStart
-				if mascotMode == "corner" then
-					MascotFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
-				else
-					mascotOffset = startOffset + Vector2.new(d.X, d.Y)
-					syncMascot()
-				end
-			end
-		end))
 	end
 
 	api:RegisterConnection(MainFrame:GetPropertyChangedSignal("AbsolutePosition"):Connect(syncMascot))
@@ -473,9 +492,6 @@ function lockinsense:Init(opts)
 
 	function api:ResetMascot()
 		if not mascotAllowed then return false end
-		mascotOffset = OwnerLock.MascotOffset
-		MascotFrame.AnchorPoint = OwnerLock.CornerAnchor
-		MascotFrame.Position = OwnerLock.CornerPosition
 		syncMascot()
 		return true
 	end
@@ -500,13 +516,19 @@ function lockinsense:Init(opts)
 		table.insert(rowBindings, { left = left, right = right, accent = accentCmd })
 	end
 
-	function api:Log(text, color)
+	function api:Log(text, colorKeyOrColor)
 		if self.Unloaded or not OutputScroll.Parent then return end
 		lineOrder += 1
 		local lbl = Instance.new("TextLabel")
 		lbl.LayoutOrder = lineOrder; lbl.Size = UDim2.new(1, -10, 0, 0); lbl.AutomaticSize = Enum.AutomaticSize.Y; lbl.ZIndex = 9
-		lbl.BackgroundTransparency = 1; lbl.Text = "> " .. tostring(text); lbl.TextColor3 = color or Colors.TextDim
+		lbl.BackgroundTransparency = 1; lbl.Text = "> " .. tostring(text)
 		lbl.Font = Enum.Font.Code; lbl.TextSize = 11; lbl.TextXAlignment = Enum.TextXAlignment.Left; lbl.TextWrapped = true; lbl.Parent = OutputScroll
+
+		local colorKey = type(colorKeyOrColor) == "string" and colorKeyOrColor or nil
+		local fallbackColor = type(colorKeyOrColor) == "Color3" and colorKeyOrColor or Colors.TextDim
+		lbl.TextColor3 = colorKey and (Colors[colorKey] or Colors.TextDim) or fallbackColor
+		table.insert(logBindings, { lbl = lbl, key = colorKey })
+
 		task.defer(function()
 			if OutputScroll.Parent then OutputScroll.CanvasPosition = Vector2.new(0, OutputScroll.AbsoluteCanvasSize.Y) end
 		end)
@@ -542,6 +564,11 @@ function lockinsense:Init(opts)
 			end
 			if rb.right and rb.right.Parent then
 				rb.right.TextColor3 = Colors.TextDim
+			end
+		end
+		for _, lb in ipairs(logBindings) do
+			if lb.lbl and lb.lbl.Parent and lb.key then
+				lb.lbl.TextColor3 = Colors[lb.key] or Colors.TextDim
 			end
 		end
 		LoaderGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Colors.GradA), ColorSequenceKeypoint.new(1, Colors.GradB) })
@@ -591,15 +618,15 @@ function lockinsense:Init(opts)
 
 	function api:PrintSettings()
 		self:LogRows({
-			{ "theme",         "current: " .. self.CurrentTheme, true },
-			{ ">theme <name>", "- switch active theme" },
-			{ ">savetheme",    "- save current default theme" },
-			{ ">save <cfg>",   "- save config file" },
-			{ ">load <cfg>",   "- load config file" },
-			{ ">del <cfg>",    "- delete config file" },
-			{ ">list cfg",     "- list saved configs" },
-			{ ">mascot",       "- background / attached / corner / alpha" },
-			{ ">credits",      "- " .. table.concat(self.Credits, " | ") },
+			{ "theme",         Descriptions.theme_current .. self.CurrentTheme, true },
+			{ ">theme <name>", Descriptions.theme_switch },
+			{ ">savetheme",    Descriptions.savetheme_desc },
+			{ ">save <cfg>",   Descriptions.save_cfg },
+			{ ">load <cfg>",   Descriptions.load_cfg },
+			{ ">del <cfg>",    Descriptions.del_cfg },
+			{ ">list cfg",     Descriptions.list_cfg_desc },
+			{ ">mascot",       Descriptions.mascot_desc },
+			{ ">credits",      Descriptions.credits_desc .. table.concat(self.Credits, " | ") },
 		}, 0.04)
 	end
 
@@ -656,89 +683,97 @@ function lockinsense:Init(opts)
 
 		if cmd == "help" then
 			local rows = {
-				{ ">help",          "- Show this command list", true },
-				{ ">clear",         "- Clear console output", true },
-				{ ">settings",      "- Show console settings & cfg", true },
-				{ ">themes",        "- List all 12 themes", true },
-				{ ">theme <name>",  "- Switch active theme", true },
-				{ ">savetheme",     "- Save default theme", true },
-				{ ">players",       "- List all players in server", true },
-				{ ">list cfg",      "- List saved configs", true },
-				{ ">save <cfg>",    "- Save config", true },
-				{ ">load <cfg>",    "- Load config", true },
-				{ ">del <cfg>",     "- Delete config", true },
-				{ ">mascot",        "- background / attached / corner / alpha", true },
-				{ ">unload",        "- Unload console & cleanup", true },
+				{ ">help",          Descriptions.help, true },
+				{ ">clear",         Descriptions.clear, true },
+				{ ">settings",      Descriptions.settings, true },
+				{ ">themes",        Descriptions.themes, true },
+				{ ">theme <name>",  Descriptions.theme, true },
+				{ ">savetheme",     Descriptions.savetheme, true },
+				{ ">players",       Descriptions.players, true },
+				{ ">list cfg",      Descriptions.list_cfg, true },
+				{ ">save <cfg>",    Descriptions.save, true },
+				{ ">load <cfg>",    Descriptions.load, true },
+				{ ">del <cfg>",     Descriptions.del, true },
+				{ ">mascot",        Descriptions.mascot, true },
+				{ ">unload",        Descriptions.unload, true },
 			}
-			for name in pairs(api.Commands) do
-				table.insert(rows, { ">" .. name, "- Custom script command", false })
+			local customNames = {}
+			for name in pairs(api.Commands) do table.insert(customNames, name) end
+			table.sort(customNames)
+			for _, name in ipairs(customNames) do
+				local desc = api.CommandDescriptions[name] or Descriptions.custom_cmd
+				table.insert(rows, { ">" .. name, desc, true })
 			end
 			api:LogRows(rows, 0.04)
 		elseif cmd == "clear" then
 			for _, c in ipairs(OutputScroll:GetChildren()) do if not c:IsA("UIListLayout") then c:Destroy() end end
 			table.clear(rowBindings)
+			table.clear(logBindings)
 			lineOrder = 0
+			api:Log(Descriptions.cleared_log, "TextMain")
 		elseif cmd == "settings" then
 			api:PrintSettings()
 		elseif cmd == "credits" then
-			api:Log(table.concat(api.Credits, " | "), Colors.TextMain)
+			api:Log(table.concat(api.Credits, " | "), "TextMain")
 		elseif cmd == "themes" then
 			local list = lockinsense:GetThemes()
 			local rows = {}
 			for _, tName in ipairs(list) do
-				table.insert(rows, { tName, tName == api.CurrentTheme and "- active" or "- theme", tName == api.CurrentTheme })
+				local active = tName == api.CurrentTheme
+				table.insert(rows, { tName, active and Descriptions.theme_active or Descriptions.theme_item, active })
 			end
 			api:LogRows(rows, 0.035)
 		elseif cmd == "theme" and parts[2] then
-			api:Log(api:SetTheme(parts[2], false) and ("Theme -> " .. parts[2]) or ("Unknown theme: " .. parts[2]), Colors.Accent)
+			api:Log(api:SetTheme(parts[2], false) and ("Theme -> " .. parts[2]) or ("Unknown theme: " .. parts[2]), "Accent")
 		elseif cmd == "savetheme" then
 			local target = parts[2] or api.CurrentTheme
-			api:Log(api:SetTheme(target, true) and ("Saved default theme: " .. api.CurrentTheme) or ("Unknown theme: " .. target), Colors.Accent)
+			api:Log(api:SetTheme(target, true) and ("Saved default theme: " .. api.CurrentTheme) or ("Unknown theme: " .. target), "Accent")
 		elseif cmd == "players" then
 			local rows = {}
 			for _, plr in ipairs(Players:GetPlayers()) do
-				local tag = (plr == LocalPlayer) and "- you" or "- player"
-				table.insert(rows, { plr.Name, plr.DisplayName .. " " .. tag, plr == LocalPlayer })
+				local isSelf = plr == LocalPlayer
+				local tag = isSelf and Descriptions.player_you or Descriptions.player_other
+				table.insert(rows, { plr.Name, plr.DisplayName .. " " .. tag, isSelf })
 			end
 			api:LogRows(rows, 0.04)
 		elseif lower == "list cfg" then
 			local cfgs = api:ListConfigs()
-			if #cfgs == 0 then api:Log("No saved configs.", Colors.TextDim)
+			if #cfgs == 0 then api:Log("No saved configs.", "TextDim")
 			else
 				local rows = {}
-				for _, c in ipairs(cfgs) do table.insert(rows, { c, "- config", false }) end
+				for _, c in ipairs(cfgs) do table.insert(rows, { c, Descriptions.config_item, false }) end
 				api:LogRows(rows, 0.04)
 			end
 		elseif cmd == "save" and parts[2] then
 			local ok, err = api:SaveConfig(trimmed:match("^%S+%s+(.+)$"))
-			api:Log(ok and "Config saved." or ("Save failed: " .. tostring(err)), ok and Colors.TextMain or Colors.Accent)
+			api:Log(ok and "Config saved." or ("Save failed: " .. tostring(err)), ok and "TextMain" or "Accent")
 		elseif cmd == "load" and parts[2] then
 			local ok, err = api:LoadConfig(trimmed:match("^%S+%s+(.+)$"))
-			api:Log(ok and "Config loaded." or ("Load failed: " .. tostring(err)), ok and Colors.TextMain or Colors.Accent)
+			api:Log(ok and "Config loaded." or ("Load failed: " .. tostring(err)), ok and "TextMain" or "Accent")
 		elseif cmd == "del" and parts[2] then
 			local ok, err = api:DeleteConfig(trimmed:match("^%S+%s+(.+)$"))
-			api:Log(ok and "Config deleted." or ("Delete failed: " .. tostring(err)), ok and Colors.TextMain or Colors.Accent)
+			api:Log(ok and "Config deleted." or ("Delete failed: " .. tostring(err)), ok and "TextMain" or "Accent")
 		elseif cmd == "mascot" then
 			local sub = parts[2]
 			if sub == "off" then
-				api:Log(api:SetMascotEnabled(false) and "Mascot hidden." or "Owner locked.", Colors.Accent)
+				api:Log(api:SetMascotEnabled(false) and "Mascot hidden." or "Owner locked.", "Accent")
 			elseif sub == "on" then
-				api:Log(api:SetMascotEnabled(true) and "Mascot shown." or "Owner locked.", Colors.Accent)
+				api:Log(api:SetMascotEnabled(true) and "Mascot shown." or "Owner locked.", "Accent")
 			elseif sub == "mode" and (parts[3] == "background" or parts[3] == "attached" or parts[3] == "corner") then
-				api:Log(api:SetMascotMode(parts[3]) and ("Mascot mode -> " .. parts[3]) or "Owner locked.", Colors.Accent)
+				api:Log(api:SetMascotMode(parts[3]) and ("Mascot mode -> " .. parts[3]) or "Owner locked.", "Accent")
 			elseif sub == "alpha" and parts[3] then
-				api:Log(api:SetMascotAlpha(parts[3]) and ("Mascot alpha -> " .. tostring(mascotAlpha)) or "Owner locked.", Colors.Accent)
+				api:Log(api:SetMascotAlpha(parts[3]) and ("Mascot alpha -> " .. tostring(mascotAlpha)) or "Owner locked.", "Accent")
 			elseif sub == "reset" then
-				api:Log(api:ResetMascot() and "Mascot position reset." or "Owner locked.", Colors.TextMain)
+				api:Log(api:ResetMascot() and "Mascot position reset." or "Owner locked.", "TextMain")
 			else
-				api:Log(api:SetMascotEnabled(not mascotEnabled) and ("Mascot -> " .. tostring(mascotEnabled)) or "Owner locked.", Colors.Accent)
+				api:Log(api:SetMascotEnabled(not mascotEnabled) and ("Mascot -> " .. tostring(mascotEnabled)) or "Owner locked.", "Accent")
 			end
 		elseif cmd == "unload" then
 			api:UnloadAll()
 		elseif api.Commands[cmd] then
 			api.Commands[cmd](parts, api)
 		else
-			api:Log("Unknown command: " .. raw, Colors.Accent)
+			api:Log("Unknown command: " .. raw, "Accent")
 		end
 	end)
 
