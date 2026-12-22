@@ -25,16 +25,16 @@ local OwnerLock = {
 }
 
 local DefaultAssetUrls = {
-	console  = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/console.png",
+	terminal = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/terminal.png",
 	settings = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/settings.png",
-	unload   = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/unload.png",
+	power    = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/power.png",
 	mascot   = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/mascot.png",
 }
 
 local DefaultGlyphs = {
-	console  = ">_",
+	terminal = ">_",
 	settings = "≡",
-	unload   = "×",
+	power    = "×",
 }
 
 local function isOwner()
@@ -53,7 +53,7 @@ local function isValidPng(data)
 	return type(data) == "string" and #data >= 8 and data:sub(1, 8) == "\137PNG\r\n\26\n"
 end
 
-local function ensureGitAsset(folder, key, url)
+local function ensureGitAsset(folder, fileBase, url)
 	if not (makefolder and isfolder and writefile and isfile and readfile and getcustomasset) then
 		return ""
 	end
@@ -62,7 +62,7 @@ local function ensureGitAsset(folder, key, url)
 	end
 	local base = tostring(folder or "LockinSenseSettings")
 	local assetsDir = base .. "/assets"
-	local filePath = assetsDir .. "/" .. key .. ".png"
+	local filePath = assetsDir .. "/" .. fileBase .. ".png"
 	if not isfolder(base) then pcall(makefolder, base) end
 	if not isfolder(assetsDir) then pcall(makefolder, assetsDir) end
 
@@ -178,9 +178,9 @@ function lockinsense:Init(opts)
 	end
 
 	local assets = {
-		console  = ensureGitAsset(folder, "console",  assetUrls.console),
+		terminal = ensureGitAsset(folder, "terminal", assetUrls.terminal),
 		settings = ensureGitAsset(folder, "settings", assetUrls.settings),
-		unload   = ensureGitAsset(folder, "unload",   assetUrls.unload),
+		power    = ensureGitAsset(folder, "power",    assetUrls.power),
 		mascot   = ensureGitAsset(folder, "mascot",   assetUrls.mascot),
 	}
 
@@ -277,12 +277,17 @@ function lockinsense:Init(opts)
 	bind(DockStroke, "Color", "Border")
 	Instance.new("UICorner", TopDock).CornerRadius = UDim.new(0, 4)
 
+	local tintIcons = opts.TintIcons ~= false
 	local function makeDockBtn(key, label, x, colorKey)
 		local b = Instance.new("TextButton"); b.Size = UDim2.fromOffset(54, 42); b.Position = UDim2.fromOffset(x, 5); b.BackgroundTransparency = 1; b.Text = ""; b.ZIndex = 23; b.Parent = TopDock
 		local assetUri = assets[key]
 		if assetUri and assetUri ~= "" then
 			local ic = Instance.new("ImageLabel"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.new(0.5, 0, 0, 2); ic.AnchorPoint = Vector2.new(0.5, 0); ic.BackgroundTransparency = 1; ic.Image = assetUri; ic.ZIndex = 23; ic.Parent = b
-			bind(ic, "ImageColor3", colorKey or "TextMain")
+			if tintIcons then
+				bind(ic, "ImageColor3", colorKey or "TextMain")
+			else
+				ic.ImageColor3 = Color3.new(1, 1, 1)
+			end
 		else
 			local gl = Instance.new("TextLabel"); gl.Size = UDim2.fromOffset(24, 20); gl.Position = UDim2.new(0.5, 0, 0, 2); gl.AnchorPoint = Vector2.new(0.5, 0); gl.BackgroundTransparency = 1; gl.Text = DefaultGlyphs[key] or "•"; gl.Font = Enum.Font.Code; gl.TextSize = 15; gl.ZIndex = 23; gl.Parent = b
 			bind(gl, "TextColor3", colorKey or "TextMain")
@@ -291,9 +296,9 @@ function lockinsense:Init(opts)
 		bind(tx, "TextColor3", colorKey or "TextDim")
 		return b
 	end
-	local ConsoleDockBtn  = makeDockBtn("console",  "console",  6)
+	local ConsoleDockBtn  = makeDockBtn("terminal", "terminal", 6)
 	local SettingsDockBtn = makeDockBtn("settings", "settings", 66)
-	local UnloadDockBtn   = makeDockBtn("unload",   "unload",   126, "Accent")
+	local UnloadDockBtn   = makeDockBtn("power",    "power",    126, "Accent")
 
 	local MainFrame = Instance.new("Frame")
 	MainFrame.Name = "MainFrame"
@@ -487,7 +492,7 @@ function lockinsense:Init(opts)
 		local right = Instance.new("TextLabel")
 		right.Size = UDim2.new(1, -160, 1, 0); right.Position = UDim2.fromOffset(160, 0); right.BackgroundTransparency = 1; right.Text = descText; right.ZIndex = 9
 		right.Font = Enum.Font.Code; right.TextSize = 11; right.TextXAlignment = Enum.TextXAlignment.Left; right.TextTruncate = Enum.TextTruncate.AtEnd; right.Parent = row
-		right.TextColor3 = Colors.TextDim
+		right.TextColor3 = Colors.TextMain
 
 		table.insert(rowBindings, { left = left, right = right, colorKey = colorKey })
 	end
@@ -508,18 +513,18 @@ function lockinsense:Init(opts)
 		lbl.Font = Enum.Font.Code; lbl.TextSize = 11; lbl.TextXAlignment = Enum.TextXAlignment.Left; lbl.TextWrapped = true; lbl.Parent = OutputScroll
 
 		local colorKey = type(colorKeyOrColor) == "string" and colorKeyOrColor or nil
-		local fallbackColor = type(colorKeyOrColor) == "Color3" and colorKeyOrColor or Colors.TextDim
-		lbl.TextColor3 = colorKey and (Colors[colorKey] or Colors.TextDim) or fallbackColor
+		local fallbackColor = type(colorKeyOrColor) == "Color3" and colorKeyOrColor or Colors.TextMain
+		lbl.TextColor3 = colorKey and (Colors[colorKey] or Colors.TextMain) or fallbackColor
 		table.insert(logBindings, { lbl = lbl, key = colorKey })
 		queueScroll()
 	end
 
 	function api:LogRows(entries, optsOrDelay)
 		if type(entries) ~= "table" or self.Unloaded or not OutputScroll.Parent then return end
-		local batchSize = 3
+		local batchSize = 10
 		local stepDelay = 0
 		if type(optsOrDelay) == "table" then
-			batchSize = math.max(1, tonumber(optsOrDelay.batchSize) or 3)
+			batchSize = math.max(1, tonumber(optsOrDelay.batchSize) or 10)
 			stepDelay = math.max(0, tonumber(optsOrDelay.delay) or 0)
 		elseif type(optsOrDelay) == "number" then
 			stepDelay = math.max(0, optsOrDelay)
@@ -555,12 +560,12 @@ function lockinsense:Init(opts)
 				rb.left.TextColor3 = Colors[rb.colorKey] or Colors.TextMain
 			end
 			if rb.right and rb.right.Parent then
-				rb.right.TextColor3 = Colors.TextDim
+				rb.right.TextColor3 = Colors.TextMain
 			end
 		end
 		for _, lb in ipairs(logBindings) do
 			if lb.lbl and lb.lbl.Parent and lb.key then
-				lb.lbl.TextColor3 = Colors[lb.key] or Colors.TextDim
+				lb.lbl.TextColor3 = Colors[lb.key] or Colors.TextMain
 			end
 		end
 		LoaderGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Colors.GradA), ColorSequenceKeypoint.new(1, Colors.GradB) })
