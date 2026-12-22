@@ -17,13 +17,24 @@ local OwnerLock = {
 		["gosnwza"] = true,
 		["ue8tx"] = true,
 	},
-	MascotUrl = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/mascot.png",
-	MascotFile = "mascot.png",
 	CornerAnchor = Vector2.new(0, 1),
 	CornerPosition = UDim2.new(0, 18, 1, -18),
 	CornerSize = UDim2.fromOffset(260, 340),
 	MascotTransparency = 0.04,
 	MascotEnabled = true,
+}
+
+local DefaultAssetUrls = {
+	console  = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/console.png",
+	settings = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/settings.png",
+	unload   = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/unload.png",
+	mascot   = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/mascot.png",
+}
+
+local DefaultGlyphs = {
+	console  = ">_",
+	settings = "≡",
+	unload   = "×",
 }
 
 local function isOwner()
@@ -38,13 +49,16 @@ local function isOwner()
 	return false
 end
 
-local function ensureAsset(folder, fileName, url)
+local function ensureGitAsset(folder, key, url)
 	if not (makefolder and isfolder and writefile and isfile and getcustomasset) then
+		return ""
+	end
+	if type(url) ~= "string" or url == "" then
 		return ""
 	end
 	local base = tostring(folder or "LockinSenseSettings")
 	local assetsDir = base .. "/assets"
-	local filePath = assetsDir .. "/" .. fileName
+	local filePath = assetsDir .. "/" .. key .. ".png"
 	if not isfolder(base) then pcall(makefolder, base) end
 	if not isfolder(assetsDir) then pcall(makefolder, assetsDir) end
 	if not isfile(filePath) then
@@ -107,12 +121,6 @@ local Themes = {
 	graphite   = { BgDark = Color3.fromRGB(16, 16, 16), Header = Color3.fromRGB(20, 20, 20), Border = Color3.fromRGB(54, 54, 54), Accent = Color3.fromRGB(205, 205, 205), TextMain = Color3.fromRGB(234, 234, 234), TextDim = Color3.fromRGB(156, 156, 156), TextMuted = Color3.fromRGB(104, 104, 104), GradA = Color3.fromRGB(14, 14, 14), GradB = Color3.fromRGB(34, 34, 34) },
 }
 
-local DefaultGlyphs = {
-	console  = ">_",
-	settings = "≡",
-	unload   = "×",
-}
-
 local lockinsense = { Version = "v11-console", Themes = Themes }
 
 function lockinsense:GetThemes()
@@ -148,6 +156,19 @@ function lockinsense:Init(opts)
 	end
 	local Colors = Themes[themeName] or Themes.agent
 	themeName = Themes[themeName] and themeName or "agent"
+
+	local assetUrls = {}
+	for k, v in pairs(DefaultAssetUrls) do assetUrls[k] = v end
+	if type(opts.AssetUrls) == "table" then
+		for k, v in pairs(opts.AssetUrls) do assetUrls[k] = v end
+	end
+
+	local assets = {
+		console  = ensureGitAsset(folder, "console",  assetUrls.console),
+		settings = ensureGitAsset(folder, "settings", assetUrls.settings),
+		unload   = ensureGitAsset(folder, "unload",   assetUrls.unload),
+		mascot   = ensureGitAsset(folder, "mascot",   assetUrls.mascot),
+	}
 
 	local bindings = {}
 	local rowBindings = {}
@@ -242,19 +263,11 @@ function lockinsense:Init(opts)
 	bind(DockStroke, "Color", "Border")
 	Instance.new("UICorner", TopDock).CornerRadius = UDim.new(0, 4)
 
-	local userIcons = type(opts.DockIcons) == "table" and opts.DockIcons or {}
 	local function makeDockBtn(key, label, x, colorKey)
-		local spec = userIcons[key]
 		local b = Instance.new("TextButton"); b.Size = UDim2.fromOffset(54, 42); b.Position = UDim2.fromOffset(x, 5); b.BackgroundTransparency = 1; b.Text = ""; b.ZIndex = 23; b.Parent = TopDock
-		if spec and tostring(spec) ~= "" then
-			local ic = Instance.new("ImageLabel"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.new(0.5, 0, 0, 2); ic.AnchorPoint = Vector2.new(0.5, 0); ic.BackgroundTransparency = 1; ic.ZIndex = 23; ic.Parent = b
-			if type(spec) == "table" then
-				ic.Image = spec.id or ""
-				ic.ImageRectOffset = spec.offset or Vector2.zero
-				ic.ImageRectSize = spec.size or Vector2.zero
-			else
-				ic.Image = tostring(spec)
-			end
+		local assetUri = assets[key]
+		if assetUri and assetUri ~= "" then
+			local ic = Instance.new("ImageLabel"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.new(0.5, 0, 0, 2); ic.AnchorPoint = Vector2.new(0.5, 0); ic.BackgroundTransparency = 1; ic.Image = assetUri; ic.ZIndex = 23; ic.Parent = b
 			bind(ic, "ImageColor3", colorKey or "TextMain")
 		else
 			local gl = Instance.new("TextLabel"); gl.Size = UDim2.fromOffset(24, 20); gl.Position = UDim2.new(0.5, 0, 0, 2); gl.AnchorPoint = Vector2.new(0.5, 0); gl.BackgroundTransparency = 1; gl.Text = DefaultGlyphs[key] or "•"; gl.Font = Enum.Font.Code; gl.TextSize = 15; gl.ZIndex = 23; gl.Parent = b
@@ -294,7 +307,7 @@ function lockinsense:Init(opts)
 	bind(TitleLabel, "TextColor3", "TextMain")
 
 	local TagLabel = Instance.new("TextLabel"); TagLabel.Size = UDim2.new(0.32, 0, 1, 0); TagLabel.Position = UDim2.new(0.56, 0, 0, 0); TagLabel.BackgroundTransparency = 1; TagLabel.ZIndex = 9
-	TagLabel.Text = opts.Tag or "LockinSense [CONSOLE]"; TagLabel.Font = Enum.Font.GothamBold; TagLabel.TextSize = 10; TagLabel.TextXAlignment = Enum.TextXAlignment.Right; TagLabel.TextTruncate = Enum.TextTruncate.AtEnd; TagLabel.Parent = Header
+	TagLabel.Text = opts.Tag or "CONSOLE"; TagLabel.Font = Enum.Font.GothamBold; TagLabel.TextSize = 10; TagLabel.TextXAlignment = Enum.TextXAlignment.Right; TagLabel.TextTruncate = Enum.TextTruncate.AtEnd; TagLabel.Parent = Header
 	bind(TagLabel, "TextColor3", "Accent")
 
 	local MinBtn = Instance.new("TextButton"); MinBtn.Size = UDim2.fromOffset(22, 34); MinBtn.Position = UDim2.new(1, -44, 0, 0); MinBtn.BackgroundTransparency = 1; MinBtn.Text = "–"; MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 14; MinBtn.ZIndex = 9; MinBtn.Parent = Header; bind(MinBtn, "TextColor3", "TextDim")
@@ -326,9 +339,7 @@ function lockinsense:Init(opts)
 	CommandBox.Text = ""; CommandBox.Font = Enum.Font.Code; CommandBox.TextSize = 11; CommandBox.TextXAlignment = Enum.TextXAlignment.Left; CommandBox.ClearTextOnFocus = false; CommandBox.Parent = InputFrame
 	bind(CommandBox, "TextColor3", "TextMain"); bind(CommandBox, "PlaceholderColor3", "TextMuted")
 
-	local downloadedAsset = ensureAsset(folder, OwnerLock.MascotFile, OwnerLock.MascotUrl)
-	local ownerAsset = (type(opts.MascotAsset) == "string" and opts.MascotAsset ~= "" and opts.MascotAsset) or downloadedAsset
-	local mascotAllowed = isOwner() and ownerAsset ~= ""
+	local mascotAllowed = isOwner() and assets.mascot ~= ""
 	local mascotEnabled = mascotAllowed and OwnerLock.MascotEnabled
 
 	local MascotFrame = Instance.new("ImageLabel")
@@ -340,7 +351,7 @@ function lockinsense:Init(opts)
 	MascotFrame.Size = OwnerLock.CornerSize
 	MascotFrame.BackgroundTransparency = 1
 	MascotFrame.ScaleType = Enum.ScaleType.Fit
-	MascotFrame.Image = mascotAllowed and ownerAsset or ""
+	MascotFrame.Image = mascotAllowed and assets.mascot or ""
 	MascotFrame.ImageColor3 = Color3.new(1, 1, 1)
 	MascotFrame.ImageTransparency = OwnerLock.MascotTransparency
 	MascotFrame.ZIndex = 16
@@ -482,11 +493,11 @@ function lockinsense:Init(opts)
 
 	function api:LogRows(entries, optsOrDelay)
 		if type(entries) ~= "table" or self.Unloaded or not OutputScroll.Parent then return end
-		local batchSize = 8
-		local stepDelay = 0.012
+		local batchSize = 3
+		local stepDelay = 0
 		if type(optsOrDelay) == "table" then
-			batchSize = math.max(1, tonumber(optsOrDelay.batchSize) or 8)
-			stepDelay = math.max(0, tonumber(optsOrDelay.delay) or 0.012)
+			batchSize = math.max(1, tonumber(optsOrDelay.batchSize) or 3)
+			stepDelay = math.max(0, tonumber(optsOrDelay.delay) or 0)
 		elseif type(optsOrDelay) == "number" then
 			stepDelay = math.max(0, optsOrDelay)
 		end
@@ -496,7 +507,6 @@ function lockinsense:Init(opts)
 				if self.Unloaded or not OutputScroll.Parent then return end
 				addRow(entry[1], entry[2], entry[3])
 				if i % batchSize == 0 then
-					queueScroll()
 					if stepDelay > 0 then
 						task.wait(stepDelay)
 					else
