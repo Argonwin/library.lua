@@ -49,8 +49,12 @@ local function isOwner()
 	return false
 end
 
+local function isValidPng(data)
+	return type(data) == "string" and #data >= 8 and data:sub(1, 8) == "\137PNG\r\n\26\n"
+end
+
 local function ensureGitAsset(folder, key, url)
-	if not (makefolder and isfolder and writefile and isfile and getcustomasset) then
+	if not (makefolder and isfolder and writefile and isfile and readfile and getcustomasset) then
 		return ""
 	end
 	if type(url) ~= "string" or url == "" then
@@ -61,17 +65,27 @@ local function ensureGitAsset(folder, key, url)
 	local filePath = assetsDir .. "/" .. key .. ".png"
 	if not isfolder(base) then pcall(makefolder, base) end
 	if not isfolder(assetsDir) then pcall(makefolder, assetsDir) end
-	if not isfile(filePath) then
-		local ok, body = pcall(function() return game:HttpGet(url) end)
-		if ok and type(body) == "string" and #body > 0 then
-			pcall(writefile, filePath, body)
+
+	local needsDownload = not isfile(filePath)
+	if not needsDownload then
+		local ok, existing = pcall(readfile, filePath)
+		if not ok or not isValidPng(existing) then
+			needsDownload = true
 		end
 	end
-	if isfile(filePath) then
-		local ok, asset = pcall(getcustomasset, filePath)
-		if ok and type(asset) == "string" then
-			return asset
+
+	if needsDownload then
+		local ok, body = pcall(function() return game:HttpGet(url) end)
+		if ok and isValidPng(body) then
+			pcall(writefile, filePath, body)
+		else
+			return ""
 		end
+	end
+
+	local ok, asset = pcall(getcustomasset, filePath)
+	if ok and type(asset) == "string" then
+		return asset
 	end
 	return ""
 end
@@ -444,7 +458,14 @@ function lockinsense:Init(opts)
 		end)
 	end
 
-	local function addRow(cmdText, descText, accentCmd)
+	local function resolveRowColorKey(accentOrKey)
+		if type(accentOrKey) == "string" and Colors[accentOrKey] then
+			return accentOrKey
+		end
+		return accentOrKey and "Accent" or "TextMain"
+	end
+
+	local function addRow(cmdText, descText, accentOrKey)
 		if api.Unloaded or not OutputScroll.Parent then return end
 		lineOrder += 1
 		local isSpacer = cmdText == "" and descText == ""
@@ -456,17 +477,19 @@ function lockinsense:Init(opts)
 		row.Parent = OutputScroll
 		if isSpacer then return end
 
+		local colorKey = resolveRowColorKey(accentOrKey)
+
 		local left = Instance.new("TextLabel")
 		left.Size = UDim2.new(0, 156, 1, 0); left.BackgroundTransparency = 1; left.Text = cmdText; left.ZIndex = 9
 		left.Font = Enum.Font.Code; left.TextSize = 11; left.TextXAlignment = Enum.TextXAlignment.Left; left.Parent = row
-		left.TextColor3 = accentCmd and Colors.Accent or Colors.TextMain
+		left.TextColor3 = Colors[colorKey]
 
 		local right = Instance.new("TextLabel")
 		right.Size = UDim2.new(1, -160, 1, 0); right.Position = UDim2.fromOffset(160, 0); right.BackgroundTransparency = 1; right.Text = descText; right.ZIndex = 9
 		right.Font = Enum.Font.Code; right.TextSize = 11; right.TextXAlignment = Enum.TextXAlignment.Left; right.TextTruncate = Enum.TextTruncate.AtEnd; right.Parent = row
 		right.TextColor3 = Colors.TextDim
 
-		table.insert(rowBindings, { left = left, right = right, accent = accentCmd })
+		table.insert(rowBindings, { left = left, right = right, colorKey = colorKey })
 	end
 
 	function api:ClearOutput()
@@ -529,7 +552,7 @@ function lockinsense:Init(opts)
 		end
 		for _, rb in ipairs(rowBindings) do
 			if rb.left and rb.left.Parent then
-				rb.left.TextColor3 = rb.accent and Colors.Accent or Colors.TextMain
+				rb.left.TextColor3 = Colors[rb.colorKey] or Colors.TextMain
 			end
 			if rb.right and rb.right.Parent then
 				rb.right.TextColor3 = Colors.TextDim
