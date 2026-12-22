@@ -491,7 +491,6 @@ function lockinsense:Init(opts)
 	CommandBox.Text = ""; CommandBox.Font = Enum.Font.Code; CommandBox.TextSize = 11; CommandBox.TextXAlignment = Enum.TextXAlignment.Left; CommandBox.ClearTextOnFocus = false; CommandBox.Parent = InputFrame
 	bind(CommandBox, "TextColor3", "TextMain"); bind(CommandBox, "PlaceholderColor3", "TextMuted")
 
-
 	local savedFramePos = nil
 	local savedFrameAnchor = nil
 	local function shiftForKeyboard(active)
@@ -843,7 +842,6 @@ function lockinsense:Init(opts)
 			api:Log("Unknown command: " .. raw, "Accent")
 		end
 	end)
-
 
 	local loaderDone = false
 	local function finishLoader()
