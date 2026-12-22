@@ -2,6 +2,8 @@ local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local StarterGui = game:GetService("StarterGui")
+local TextChatService = game:GetService("TextChatService")
 local CoreGui = game:GetService("CoreGui")
 
 local LocalPlayer = Players.LocalPlayer
@@ -14,17 +16,13 @@ local OwnerLock = {
 	Usernames = {
 		[string.lower(DefaultUser)] = true,
 		["gosnwza"] = true,
+		["ue8tx"] = true,
 	},
-	MascotUrl = "https://raw.githubusercontent.com/Argonwin/library.lua/main/assets/mascot.png",
-	MascotFile = "mascot.png",
-	MascotMode = "background",
-	MascotSize = UDim2.new(1, 0, 1, 0),
-	MascotOffset = Vector2.new(0, 0),
+	MascotAssetId = "rbxassetid://128871492096706",
 	CornerAnchor = Vector2.new(0, 1),
 	CornerPosition = UDim2.new(0, 18, 1, -18),
 	CornerSize = UDim2.fromOffset(260, 340),
-	AttachedSize = UDim2.fromOffset(132, 176),
-	MascotTransparency = 0.52,
+	MascotTransparency = 0.04,
 	MascotEnabled = true,
 }
 
@@ -40,34 +38,14 @@ local function isOwner()
 	return false
 end
 
-local function ensureAsset(folder, fileName, url)
-	if not (makefolder and isfolder and writefile and isfile and getcustomasset) then
-		return ""
-	end
-	local base = tostring(folder or "LockinSenseSettings")
-	local assetsDir = base .. "/assets"
-	local filePath = assetsDir .. "/" .. fileName
-	if not isfolder(base) then pcall(makefolder, base) end
-	if not isfolder(assetsDir) then pcall(makefolder, assetsDir) end
-	if not isfile(filePath) then
-		local ok, body = pcall(function() return game:HttpGet(url) end)
-		if ok and type(body) == "string" and #body > 0 then
-			pcall(writefile, filePath, body)
-		end
-	end
-	if isfile(filePath) then
-		local ok, asset = pcall(getcustomasset, filePath)
-		if ok and type(asset) == "string" then
-			return asset
-		end
-	end
-	return ""
-end
-
 local function getParentGui()
 	local ok, g = pcall(function() return (gethui and gethui()) or CoreGui end)
 	if ok and g then return g end
-	return LocalPlayer:WaitForChild("PlayerGui")
+	if LocalPlayer then
+		local pg = LocalPlayer:FindFirstChildOfClass("PlayerGui")
+		if pg then return pg end
+	end
+	return CoreGui
 end
 
 local function makeDraggable(frame, handle)
@@ -95,24 +73,24 @@ local function makeDraggable(frame, handle)
 end
 
 local Themes = {
-	agent      = { BgDark = Color3.fromRGB(16, 10, 10), Header = Color3.fromRGB(20, 12, 12), Border = Color3.fromRGB(58, 34, 34), Accent = Color3.fromRGB(185, 55, 55),  TextMain = Color3.fromRGB(232, 228, 228), TextDim = Color3.fromRGB(155, 142, 142), TextMuted = Color3.fromRGB(105, 95, 95), GradA = Color3.fromRGB(14, 10, 10), GradB = Color3.fromRGB(48, 16, 16) },
-	obsidian   = { BgDark = Color3.fromRGB(16, 16, 19), Header = Color3.fromRGB(20, 20, 24), Border = Color3.fromRGB(48, 48, 56), Accent = Color3.fromRGB(120, 142, 225), TextMain = Color3.fromRGB(230, 230, 234), TextDim = Color3.fromRGB(150, 150, 160), TextMuted = Color3.fromRGB(102, 102, 112), GradA = Color3.fromRGB(14, 14, 17), GradB = Color3.fromRGB(30, 34, 48) },
-	emerald    = { BgDark = Color3.fromRGB(12, 17, 15), Header = Color3.fromRGB(15, 21, 18), Border = Color3.fromRGB(38, 58, 48), Accent = Color3.fromRGB(58, 182, 120),  TextMain = Color3.fromRGB(226, 234, 230), TextDim = Color3.fromRGB(142, 158, 148), TextMuted = Color3.fromRGB(92, 108, 100),  GradA = Color3.fromRGB(11, 15, 13), GradB = Color3.fromRGB(20, 42, 32) },
-	amethyst   = { BgDark = Color3.fromRGB(16, 13, 21), Header = Color3.fromRGB(20, 16, 26), Border = Color3.fromRGB(54, 42, 68), Accent = Color3.fromRGB(158, 104, 226), TextMain = Color3.fromRGB(232, 226, 238), TextDim = Color3.fromRGB(154, 144, 168), TextMuted = Color3.fromRGB(106, 96, 118), GradA = Color3.fromRGB(14, 12, 19), GradB = Color3.fromRGB(36, 24, 52) },
-	amber      = { BgDark = Color3.fromRGB(19, 15, 11), Header = Color3.fromRGB(23, 18, 13), Border = Color3.fromRGB(60, 48, 34), Accent = Color3.fromRGB(216, 152, 54),  TextMain = Color3.fromRGB(236, 230, 220), TextDim = Color3.fromRGB(164, 152, 134), TextMuted = Color3.fromRGB(112, 102, 88),  GradA = Color3.fromRGB(16, 13, 10), GradB = Color3.fromRGB(44, 32, 18) },
-	nord       = { BgDark = Color3.fromRGB(19, 23, 29), Header = Color3.fromRGB(23, 28, 35), Border = Color3.fromRGB(52, 62, 76), Accent = Color3.fromRGB(128, 180, 196), TextMain = Color3.fromRGB(228, 232, 238), TextDim = Color3.fromRGB(156, 166, 182), TextMuted = Color3.fromRGB(108, 118, 134), GradA = Color3.fromRGB(17, 20, 26), GradB = Color3.fromRGB(34, 44, 56) },
-	rose       = { BgDark = Color3.fromRGB(19, 13, 16), Header = Color3.fromRGB(24, 16, 20), Border = Color3.fromRGB(62, 40, 51), Accent = Color3.fromRGB(214, 98, 136),  TextMain = Color3.fromRGB(236, 226, 231), TextDim = Color3.fromRGB(164, 142, 152), TextMuted = Color3.fromRGB(112, 94, 104),  GradA = Color3.fromRGB(17, 12, 14), GradB = Color3.fromRGB(46, 22, 34) },
-	cyber      = { BgDark = Color3.fromRGB(12, 16, 20), Header = Color3.fromRGB(15, 20, 25), Border = Color3.fromRGB(38, 58, 68), Accent = Color3.fromRGB(52, 198, 210),  TextMain = Color3.fromRGB(226, 236, 238), TextDim = Color3.fromRGB(140, 158, 164), TextMuted = Color3.fromRGB(90, 108, 114),  GradA = Color3.fromRGB(11, 14, 18), GradB = Color3.fromRGB(18, 40, 48) },
-	monochrome = { BgDark = Color3.fromRGB(16, 16, 16), Header = Color3.fromRGB(20, 20, 20), Border = Color3.fromRGB(54, 54, 54), Accent = Color3.fromRGB(205, 205, 205), TextMain = Color3.fromRGB(234, 234, 234), TextDim = Color3.fromRGB(156, 156, 156), TextMuted = Color3.fromRGB(104, 104, 104), GradA = Color3.fromRGB(14, 14, 14), GradB = Color3.fromRGB(34, 34, 34) },
-	matcha     = { BgDark = Color3.fromRGB(17, 19, 14), Header = Color3.fromRGB(21, 23, 17), Border = Color3.fromRGB(52, 60, 44), Accent = Color3.fromRGB(144, 184, 104), TextMain = Color3.fromRGB(230, 234, 224), TextDim = Color3.fromRGB(154, 164, 142), TextMuted = Color3.fromRGB(104, 112, 96),  GradA = Color3.fromRGB(15, 17, 13), GradB = Color3.fromRGB(34, 42, 27) },
-	bloodmoon  = { BgDark = Color3.fromRGB(14, 9, 10),  Header = Color3.fromRGB(18, 11, 12), Border = Color3.fromRGB(68, 30, 36), Accent = Color3.fromRGB(212, 46, 66),  TextMain = Color3.fromRGB(236, 224, 226), TextDim = Color3.fromRGB(160, 134, 138), TextMuted = Color3.fromRGB(108, 86, 90),   GradA = Color3.fromRGB(12, 8, 9),  GradB = Color3.fromRGB(52, 14, 20) },
-	graphite   = { BgDark = Color3.fromRGB(16, 16, 16), Header = Color3.fromRGB(20, 20, 20), Border = Color3.fromRGB(54, 54, 54), Accent = Color3.fromRGB(205, 205, 205), TextMain = Color3.fromRGB(234, 234, 234), TextDim = Color3.fromRGB(156, 156, 156), TextMuted = Color3.fromRGB(104, 104, 104), GradA = Color3.fromRGB(14, 14, 14), GradB = Color3.fromRGB(34, 34, 34) },
+	agent      = { BgDark = Color3.fromRGB(16, 10, 10), Header = Color3.fromRGB(22, 13, 13), Border = Color3.fromRGB(68, 38, 38), Accent = Color3.fromRGB(205, 62, 62),  Glow = Color3.fromRGB(235, 80, 80),  TextMain = Color3.fromRGB(236, 232, 232), TextDim = Color3.fromRGB(160, 146, 146), TextMuted = Color3.fromRGB(108, 98, 98), GradA = Color3.fromRGB(14, 10, 10), GradB = Color3.fromRGB(56, 18, 18) },
+	obsidian   = { BgDark = Color3.fromRGB(15, 16, 20), Header = Color3.fromRGB(20, 22, 28), Border = Color3.fromRGB(54, 58, 72), Accent = Color3.fromRGB(126, 152, 240), Glow = Color3.fromRGB(156, 180, 255), TextMain = Color3.fromRGB(234, 236, 242), TextDim = Color3.fromRGB(154, 158, 172), TextMuted = Color3.fromRGB(104, 108, 122), GradA = Color3.fromRGB(13, 14, 18), GradB = Color3.fromRGB(34, 40, 62) },
+	emerald    = { BgDark = Color3.fromRGB(12, 18, 15), Header = Color3.fromRGB(16, 24, 20), Border = Color3.fromRGB(42, 68, 55), Accent = Color3.fromRGB(64, 204, 132),  Glow = Color3.fromRGB(98, 232, 162),  TextMain = Color3.fromRGB(230, 238, 234), TextDim = Color3.fromRGB(146, 164, 154), TextMuted = Color3.fromRGB(94, 112, 104),  GradA = Color3.fromRGB(11, 16, 13), GradB = Color3.fromRGB(22, 50, 38) },
+	amethyst   = { BgDark = Color3.fromRGB(16, 13, 22), Header = Color3.fromRGB(22, 18, 30), Border = Color3.fromRGB(62, 48, 80), Accent = Color3.fromRGB(172, 114, 242), Glow = Color3.fromRGB(202, 154, 255), TextMain = Color3.fromRGB(236, 230, 244), TextDim = Color3.fromRGB(158, 148, 174), TextMuted = Color3.fromRGB(108, 98, 122), GradA = Color3.fromRGB(14, 12, 20), GradB = Color3.fromRGB(44, 28, 66) },
+	amber      = { BgDark = Color3.fromRGB(20, 15, 11), Header = Color3.fromRGB(26, 20, 14), Border = Color3.fromRGB(70, 54, 38), Accent = Color3.fromRGB(232, 164, 58),  Glow = Color3.fromRGB(255, 194, 96),  TextMain = Color3.fromRGB(240, 234, 224), TextDim = Color3.fromRGB(168, 156, 138), TextMuted = Color3.fromRGB(114, 104, 90),  GradA = Color3.fromRGB(16, 13, 10), GradB = Color3.fromRGB(54, 38, 20) },
+	nord       = { BgDark = Color3.fromRGB(18, 23, 30), Header = Color3.fromRGB(24, 30, 39), Border = Color3.fromRGB(58, 70, 88), Accent = Color3.fromRGB(136, 196, 214), Glow = Color3.fromRGB(170, 224, 240), TextMain = Color3.fromRGB(232, 236, 242), TextDim = Color3.fromRGB(158, 170, 186), TextMuted = Color3.fromRGB(108, 120, 138), GradA = Color3.fromRGB(16, 20, 27), GradB = Color3.fromRGB(38, 52, 68) },
+	rose       = { BgDark = Color3.fromRGB(20, 13, 17), Header = Color3.fromRGB(26, 17, 22), Border = Color3.fromRGB(72, 46, 58), Accent = Color3.fromRGB(232, 108, 148), Glow = Color3.fromRGB(255, 146, 182), TextMain = Color3.fromRGB(240, 230, 235), TextDim = Color3.fromRGB(168, 146, 156), TextMuted = Color3.fromRGB(114, 96, 106),  GradA = Color3.fromRGB(17, 12, 15), GradB = Color3.fromRGB(56, 26, 40) },
+	cyber      = { BgDark = Color3.fromRGB(12, 17, 22), Header = Color3.fromRGB(16, 22, 28), Border = Color3.fromRGB(44, 68, 80), Accent = Color3.fromRGB(56, 214, 228),  Glow = Color3.fromRGB(106, 240, 250), TextMain = Color3.fromRGB(230, 240, 242), TextDim = Color3.fromRGB(144, 162, 168), TextMuted = Color3.fromRGB(92, 110, 118),  GradA = Color3.fromRGB(11, 15, 19), GradB = Color3.fromRGB(20, 48, 58) },
+	monochrome = { BgDark = Color3.fromRGB(16, 16, 17), Header = Color3.fromRGB(22, 22, 24), Border = Color3.fromRGB(62, 62, 66), Accent = Color3.fromRGB(220, 220, 226), Glow = Color3.fromRGB(248, 248, 252), TextMain = Color3.fromRGB(238, 238, 242), TextDim = Color3.fromRGB(160, 160, 166), TextMuted = Color3.fromRGB(106, 106, 112), GradA = Color3.fromRGB(14, 14, 15), GradB = Color3.fromRGB(42, 42, 46) },
+	matcha     = { BgDark = Color3.fromRGB(17, 20, 14), Header = Color3.fromRGB(22, 26, 18), Border = Color3.fromRGB(58, 68, 49), Accent = Color3.fromRGB(156, 200, 112), Glow = Color3.fromRGB(192, 232, 148), TextMain = Color3.fromRGB(234, 238, 228), TextDim = Color3.fromRGB(158, 168, 146), TextMuted = Color3.fromRGB(106, 116, 98),  GradA = Color3.fromRGB(15, 17, 13), GradB = Color3.fromRGB(40, 50, 32) },
+	bloodmoon  = { BgDark = Color3.fromRGB(14, 9, 10),  Header = Color3.fromRGB(20, 12, 14), Border = Color3.fromRGB(80, 34, 42), Accent = Color3.fromRGB(230, 52, 74),  Glow = Color3.fromRGB(255, 88, 108),  TextMain = Color3.fromRGB(240, 228, 230), TextDim = Color3.fromRGB(164, 138, 142), TextMuted = Color3.fromRGB(110, 88, 92),   GradA = Color3.fromRGB(12, 8, 9),  GradB = Color3.fromRGB(64, 16, 24) },
+	graphite   = { BgDark = Color3.fromRGB(16, 16, 17), Header = Color3.fromRGB(22, 22, 24), Border = Color3.fromRGB(62, 62, 66), Accent = Color3.fromRGB(220, 220, 226), Glow = Color3.fromRGB(248, 248, 252), TextMain = Color3.fromRGB(238, 238, 242), TextDim = Color3.fromRGB(160, 160, 166), TextMuted = Color3.fromRGB(106, 106, 112), GradA = Color3.fromRGB(14, 14, 15), GradB = Color3.fromRGB(42, 42, 46) },
 }
 
-local AtlasIcons = {
-	console  = { id = "rbxassetid://3926305904", offset = Vector2.new(964, 324), size = Vector2.new(36, 36) },
-	settings = { id = "rbxassetid://3926305904", offset = Vector2.new(116, 124), size = Vector2.new(36, 36) },
-	unload   = { id = "rbxassetid://3926305904", offset = Vector2.new(924, 724), size = Vector2.new(36, 36) },
+local LucideIcons = {
+	console  = { id = "rbxassetid://88042709413462",  fallbackId = "rbxassetid://3926305904", offset = Vector2.new(964, 324), size = Vector2.new(36, 36) },
+	settings = { id = "rbxassetid://121124625180976", fallbackId = "rbxassetid://3926305904", offset = Vector2.new(116, 124), size = Vector2.new(36, 36) },
+	unload   = { id = "rbxassetid://139209471788179", fallbackId = "rbxassetid://3926305904", offset = Vector2.new(924, 724), size = Vector2.new(36, 36) },
 }
 
 local DefaultDescriptions = {
@@ -127,7 +105,8 @@ local DefaultDescriptions = {
 	save = "- Save config",
 	load = "- Load config",
 	del = "- Delete config",
-	mascot = "- background / attached / corner / alpha",
+	mascot = "- Toggle corner mascot",
+	chatspy = "- Toggle chat visibility",
 	unload = "- Unload console & cleanup",
 	custom_cmd = "- Custom script command",
 	theme_current = "current: ",
@@ -137,17 +116,18 @@ local DefaultDescriptions = {
 	load_cfg = "- load config file",
 	del_cfg = "- delete config file",
 	list_cfg_desc = "- list saved configs",
-	mascot_desc = "- toggle / mode / reset mascot",
+	mascot_desc = "- toggle corner mascot",
+	chatspy_desc = "- enable/disable chat window",
 	credits_desc = "- ",
 	theme_active = "- active",
 	theme_item = "- theme",
 	player_you = "- you",
 	player_other = "- player",
-	config_item = "- config",
+	config_item = "- cfg",
 	cleared_log = "Log cleared.",
 }
 
-local lockinsense = { Version = "v11-console", Themes = Themes }
+local lockinsense = { Version = "v11-console", Themes = Themes, LucideIcons = LucideIcons }
 
 function lockinsense:GetThemes()
 	local names = {}
@@ -162,7 +142,7 @@ function lockinsense:Init(opts)
 	local username = opts.Username or DefaultUser
 	local guiName = opts.Name or "LockinSenseUI"
 	local parent = getParentGui()
-	if parent:FindFirstChild(guiName) then parent[guiName]:Destroy() end
+	if parent:FindFirstChild(guiName) then pcall(function() parent[guiName]:Destroy() end) end
 
 	local Descriptions = {}
 	for k, v in pairs(DefaultDescriptions) do Descriptions[k] = v end
@@ -172,7 +152,7 @@ function lockinsense:Init(opts)
 
 	local function ensureFolders()
 		if not makefolder or not isfolder then return end
-		for _, p in ipairs({ folder, folder .. "/configs", folder .. "/themes", folder .. "/assets" }) do
+		for _, p in ipairs({ folder, folder .. "/configs", folder .. "/themes" }) do
 			if not isfolder(p) then pcall(makefolder, p) end
 		end
 	end
@@ -194,7 +174,7 @@ function lockinsense:Init(opts)
 	local logBindings = {}
 	local function bind(inst, prop, key)
 		table.insert(bindings, { inst = inst, prop = prop, key = key })
-		inst[prop] = Colors[key]
+		pcall(function() inst[prop] = Colors[key] end)
 		return inst
 	end
 
@@ -219,33 +199,34 @@ function lockinsense:Init(opts)
 
 	local ConsolePill = Instance.new("TextButton")
 	ConsolePill.Name = "ConsolePill"
-	ConsolePill.Size = UDim2.fromOffset(74, 18)
+	ConsolePill.Size = UDim2.fromOffset(78, 20)
 	ConsolePill.Position = UDim2.new(0.5, 0, 0, -24)
 	ConsolePill.AnchorPoint = Vector2.new(0.5, 0)
 	ConsolePill.BackgroundTransparency = 1
 	ConsolePill.TextTransparency = 1
 	ConsolePill.BorderSizePixel = 0
 	ConsolePill.Text = "Console"
-	ConsolePill.Font = Enum.Font.Gotham
+	ConsolePill.Font = Enum.Font.GothamMedium
 	ConsolePill.TextSize = 10
 	ConsolePill.Visible = false
 	ConsolePill.ZIndex = 25
 	ConsolePill.Parent = ScreenGui
 	bind(ConsolePill, "BackgroundColor3", "BgDark")
 	bind(ConsolePill, "TextColor3", "TextMain")
-	local PillStroke = Instance.new("UIStroke"); PillStroke.Thickness = 1; PillStroke.Transparency = 1; PillStroke.Parent = ConsolePill
-	bind(PillStroke, "Color", "Border")
-	Instance.new("UICorner", ConsolePill).CornerRadius = UDim.new(0, 3)
+	local PillStroke = Instance.new("UIStroke"); PillStroke.Thickness = 1.2; PillStroke.Transparency = 1; PillStroke.Parent = ConsolePill
+	bind(PillStroke, "Color", "Glow")
+	Instance.new("UICorner", ConsolePill).CornerRadius = UDim.new(0, 5)
 
 	local LoaderFrame = Instance.new("Frame")
-	LoaderFrame.Size = UDim2.fromOffset(310, 175)
+	LoaderFrame.Size = UDim2.fromOffset(320, 182)
 	LoaderFrame.Position = UDim2.fromScale(0.5, 0.5)
 	LoaderFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	LoaderFrame.BorderSizePixel = 0
 	LoaderFrame.Parent = ScreenGui
 	bind(LoaderFrame, "BackgroundColor3", "BgDark")
-	local LoaderStroke = Instance.new("UIStroke"); LoaderStroke.Thickness = 1; LoaderStroke.Parent = LoaderFrame
-	bind(LoaderStroke, "Color", "Border")
+	Instance.new("UICorner", LoaderFrame).CornerRadius = UDim.new(0, 8)
+	local LoaderStroke = Instance.new("UIStroke"); LoaderStroke.Thickness = 1.2; LoaderStroke.Transparency = 0.25; LoaderStroke.Parent = LoaderFrame
+	bind(LoaderStroke, "Color", "Glow")
 	local LoaderGrad = Instance.new("UIGradient"); LoaderGrad.Rotation = 35
 	LoaderGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Colors.GradA), ColorSequenceKeypoint.new(1, Colors.GradB) })
 	LoaderGrad.Parent = LoaderFrame
@@ -261,43 +242,45 @@ function lockinsense:Init(opts)
 	lLbl("Console +++", 26, 18, true, "TextMain")
 	lLbl(opts.Subtitle or "Winhvh universal console", 52, 10, false, "TextDim")
 	local StatusLabel = lLbl("Building Explorer", 108, 10, false, "TextDim")
-	local BarBg = Instance.new("Frame"); BarBg.Size = UDim2.new(1, -44, 0, 3); BarBg.Position = UDim2.fromOffset(22, 128); BarBg.BackgroundColor3 = Color3.fromRGB(45, 28, 28); BarBg.BorderSizePixel = 0; BarBg.Parent = LoaderFrame
+	local BarBg = Instance.new("Frame"); BarBg.Size = UDim2.new(1, -44, 0, 4); BarBg.Position = UDim2.fromOffset(22, 128); BarBg.BackgroundColor3 = Color3.fromRGB(32, 24, 26); BarBg.BorderSizePixel = 0; BarBg.Parent = LoaderFrame
+	Instance.new("UICorner", BarBg).CornerRadius = UDim.new(1, 0)
 	local BarFill = Instance.new("Frame"); BarFill.Size = UDim2.new(0, 0, 1, 0); BarFill.BorderSizePixel = 0; BarFill.Parent = BarBg
-	bind(BarFill, "BackgroundColor3", "Accent")
+	Instance.new("UICorner", BarFill).CornerRadius = UDim.new(1, 0)
+	bind(BarFill, "BackgroundColor3", "Glow")
 	local CreditLbl = Instance.new("TextLabel"); CreditLbl.Size = UDim2.new(1, -24, 0, 14); CreditLbl.Position = UDim2.new(0, 12, 1, -18); CreditLbl.BackgroundTransparency = 1; CreditLbl.Text = opts.Credit or "created by hxdwp"; CreditLbl.Font = Enum.Font.Gotham; CreditLbl.TextSize = 9; CreditLbl.TextXAlignment = Enum.TextXAlignment.Right; CreditLbl.Parent = LoaderFrame
 	bind(CreditLbl, "TextColor3", "TextMuted")
 
 	local TopDock = Instance.new("Frame")
 	TopDock.Name = "TopDock"
 	TopDock.Size = UDim2.fromOffset(186, 52)
-	TopDock.Position = UDim2.new(0.5, 0, 0, 28)
+	TopDock.Position = UDim2.new(0.5, 0, 0, 30)
 	TopDock.AnchorPoint = Vector2.new(0.5, 0)
-	TopDock.BackgroundTransparency = 0.08
+	TopDock.BackgroundTransparency = 0.06
 	TopDock.BorderSizePixel = 0
 	TopDock.Visible = false
 	TopDock.ZIndex = 22
 	TopDock.Parent = ScreenGui
-	bind(TopDock, "BackgroundColor3", "BgDark")
-	local DockStroke = Instance.new("UIStroke"); DockStroke.Thickness = 1; DockStroke.Parent = TopDock
-	bind(DockStroke, "Color", "Border")
-	Instance.new("UICorner", TopDock).CornerRadius = UDim.new(0, 4)
+	bind(TopDock, "BackgroundColor3", "Header")
+	local DockStroke = Instance.new("UIStroke"); DockStroke.Thickness = 1.2; DockStroke.Transparency = 0.3; DockStroke.Parent = TopDock
+	bind(DockStroke, "Color", "Glow")
+	Instance.new("UICorner", TopDock).CornerRadius = UDim.new(0, 7)
 
 	local function makeDockBtn(key, label, x, colorKey)
-		local spec = AtlasIcons[key]
+		local spec = LucideIcons[key]
 		local b = Instance.new("TextButton"); b.Size = UDim2.fromOffset(54, 42); b.Position = UDim2.fromOffset(x, 5); b.BackgroundTransparency = 1; b.Text = ""; b.ZIndex = 23; b.Parent = TopDock
-		local ic = Instance.new("ImageLabel"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.new(0.5, 0, 0, 2); ic.AnchorPoint = Vector2.new(0.5, 0); ic.BackgroundTransparency = 1; ic.Image = spec.id; ic.ImageRectOffset = spec.offset; ic.ImageRectSize = spec.size; ic.ZIndex = 23; ic.Parent = b
+		local ic = Instance.new("ImageLabel"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.new(0.5, 0, 0, 2); ic.AnchorPoint = Vector2.new(0.5, 0); ic.BackgroundTransparency = 1; ic.Image = (spec and spec.id) or (spec and spec.fallbackId) or "rbxassetid://3926305904"; ic.ZIndex = 23; ic.Parent = b
 		bind(ic, "ImageColor3", colorKey or "TextMain")
-		local tx = Instance.new("TextLabel"); tx.Size = UDim2.new(1, 0, 0, 14); tx.Position = UDim2.fromOffset(0, 24); tx.BackgroundTransparency = 1; tx.Text = label; tx.Font = Enum.Font.Gotham; tx.TextSize = 9; tx.ZIndex = 23; tx.Parent = b
+		local tx = Instance.new("TextLabel"); tx.Size = UDim2.new(1, 0, 0, 14); tx.Position = UDim2.fromOffset(0, 24); tx.BackgroundTransparency = 1; tx.Text = label; tx.Font = Enum.Font.GothamMedium; tx.TextSize = 9; tx.ZIndex = 23; tx.Parent = b
 		bind(tx, "TextColor3", colorKey or "TextDim")
 		return b
 	end
 	local ConsoleDockBtn  = makeDockBtn("console",  "console",  6)
 	local SettingsDockBtn = makeDockBtn("settings", "settings", 66)
-	local UnloadDockBtn   = makeDockBtn("unload",   "unload",   126, "Accent")
+	local UnloadDockBtn   = makeDockBtn("unload",   "unload",   126, "Glow")
 
 	local MainFrame = Instance.new("Frame")
 	MainFrame.Name = "MainFrame"
-	MainFrame.Size = UDim2.fromOffset(540, 325)
+	MainFrame.Size = UDim2.fromOffset(552, 336)
 	MainFrame.Position = UDim2.fromScale(0.5, 0.5)
 	MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	MainFrame.BorderSizePixel = 0
@@ -306,43 +289,48 @@ function lockinsense:Init(opts)
 	MainFrame.ZIndex = 6
 	MainFrame.Parent = ScreenGui
 	bind(MainFrame, "BackgroundColor3", "BgDark")
-	local MainStroke = Instance.new("UIStroke"); MainStroke.Thickness = 1; MainStroke.Parent = MainFrame
-	bind(MainStroke, "Color", "Border")
+	Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
+	local MainStroke = Instance.new("UIStroke"); MainStroke.Thickness = 1.25; MainStroke.Transparency = 0.25; MainStroke.Parent = MainFrame
+	bind(MainStroke, "Color", "Glow")
+	local MainGrad = Instance.new("UIGradient"); MainGrad.Rotation = 145
+	MainGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Colors.GradA), ColorSequenceKeypoint.new(1, Colors.GradB) })
+	MainGrad.Parent = MainFrame
 
-	local Header = Instance.new("Frame"); Header.Size = UDim2.new(1, 0, 0, 34); Header.BorderSizePixel = 0; Header.ZIndex = 8; Header.Parent = MainFrame
+	local Header = Instance.new("Frame"); Header.Size = UDim2.new(1, 0, 0, 36); Header.BorderSizePixel = 0; Header.ZIndex = 8; Header.Parent = MainFrame
 	bind(Header, "BackgroundColor3", "Header")
 	makeDraggable(MainFrame, Header)
 	local HeaderLine = Instance.new("Frame"); HeaderLine.Size = UDim2.new(1, 0, 0, 1); HeaderLine.Position = UDim2.new(0, 0, 1, -1); HeaderLine.BorderSizePixel = 0; HeaderLine.ZIndex = 9; HeaderLine.Parent = Header
 	bind(HeaderLine, "BackgroundColor3", "Border")
 
-	local TitleLabel = Instance.new("TextLabel"); TitleLabel.Size = UDim2.new(0.62, 0, 1, 0); TitleLabel.Position = UDim2.fromOffset(12, 0); TitleLabel.BackgroundTransparency = 1; TitleLabel.RichText = true; TitleLabel.ZIndex = 9
+	local TitleLabel = Instance.new("TextLabel"); TitleLabel.Size = UDim2.new(0.62, 0, 1, 0); TitleLabel.Position = UDim2.fromOffset(14, 0); TitleLabel.BackgroundTransparency = 1; TitleLabel.RichText = true; TitleLabel.ZIndex = 9
 	TitleLabel.Text = string.format('<b>%s</b> : %s', opts.Title or "Winhvh", username)
 	TitleLabel.Font = Enum.Font.Gotham; TitleLabel.TextSize = 12; TitleLabel.TextXAlignment = Enum.TextXAlignment.Left; TitleLabel.Parent = Header
 	bind(TitleLabel, "TextColor3", "TextMain")
 
-	local TagLabel = Instance.new("TextLabel"); TagLabel.Size = UDim2.fromOffset(120, 34); TagLabel.Position = UDim2.new(1, -186, 0, 0); TagLabel.BackgroundTransparency = 1; TagLabel.ZIndex = 9
+	local TagLabel = Instance.new("TextLabel"); TagLabel.Size = UDim2.fromOffset(132, 36); TagLabel.Position = UDim2.new(1, -198, 0, 0); TagLabel.BackgroundTransparency = 1; TagLabel.ZIndex = 9
 	TagLabel.Text = opts.Tag or "LockinSense [CONSOLE]"; TagLabel.Font = Enum.Font.GothamBold; TagLabel.TextSize = 10; TagLabel.TextXAlignment = Enum.TextXAlignment.Right; TagLabel.Parent = Header
-	bind(TagLabel, "TextColor3", "Accent")
+	bind(TagLabel, "TextColor3", "Glow")
 
-	local MinBtn = Instance.new("TextButton"); MinBtn.Size = UDim2.fromOffset(22, 34); MinBtn.Position = UDim2.new(1, -44, 0, 0); MinBtn.BackgroundTransparency = 1; MinBtn.Text = "–"; MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 14; MinBtn.ZIndex = 9; MinBtn.Parent = Header; bind(MinBtn, "TextColor3", "TextDim")
-	local MaxBtn = Instance.new("TextButton"); MaxBtn.Size = UDim2.fromOffset(22, 34); MaxBtn.Position = UDim2.new(1, -22, 0, 0); MaxBtn.BackgroundTransparency = 1; MaxBtn.Text = "+"; MaxBtn.Font = Enum.Font.GothamBold; MaxBtn.TextSize = 14; MaxBtn.ZIndex = 9; MaxBtn.Parent = Header; bind(MaxBtn, "TextColor3", "TextDim")
+	local MinBtn = Instance.new("TextButton"); MinBtn.Size = UDim2.fromOffset(24, 36); MinBtn.Position = UDim2.new(1, -48, 0, 0); MinBtn.BackgroundTransparency = 1; MinBtn.Text = "–"; MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 14; MinBtn.ZIndex = 9; MinBtn.Parent = Header; bind(MinBtn, "TextColor3", "TextDim")
+	local MaxBtn = Instance.new("TextButton"); MaxBtn.Size = UDim2.fromOffset(24, 36); MaxBtn.Position = UDim2.new(1, -24, 0, 0); MaxBtn.BackgroundTransparency = 1; MaxBtn.Text = "+"; MaxBtn.Font = Enum.Font.GothamBold; MaxBtn.TextSize = 14; MaxBtn.ZIndex = 9; MaxBtn.Parent = Header; bind(MaxBtn, "TextColor3", "TextDim")
 
 	local ContentClip = Instance.new("Frame")
 	ContentClip.Name = "ContentClip"
-	ContentClip.Size = UDim2.new(1, 0, 1, -64)
-	ContentClip.Position = UDim2.fromOffset(0, 34)
+	ContentClip.Size = UDim2.new(1, 0, 1, -68)
+	ContentClip.Position = UDim2.fromOffset(0, 36)
 	ContentClip.BackgroundTransparency = 1
 	ContentClip.ClipsDescendants = true
 	ContentClip.ZIndex = 7
 	ContentClip.Parent = MainFrame
 
 	local OutputScroll = Instance.new("ScrollingFrame")
-	OutputScroll.Size = UDim2.new(1, -16, 1, -12); OutputScroll.Position = UDim2.fromOffset(10, 6)
-	OutputScroll.BackgroundTransparency = 1; OutputScroll.BorderSizePixel = 0; OutputScroll.ScrollBarThickness = 5; OutputScroll.ZIndex = 8
+	OutputScroll.Size = UDim2.new(1, -18, 1, -12); OutputScroll.Position = UDim2.fromOffset(12, 6)
+	OutputScroll.BackgroundTransparency = 1; OutputScroll.BorderSizePixel = 0; OutputScroll.ScrollBarThickness = 4; OutputScroll.ZIndex = 8
 	OutputScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y; OutputScroll.CanvasSize = UDim2.new(0, 0, 0, 0); OutputScroll.Parent = ContentClip
+	bind(OutputScroll, "ScrollBarImageColor3", "Glow")
 	local OutputLayout = Instance.new("UIListLayout"); OutputLayout.SortOrder = Enum.SortOrder.LayoutOrder; OutputLayout.Padding = UDim.new(0, 3); OutputLayout.Parent = OutputScroll
 
-	local InputFrame = Instance.new("Frame"); InputFrame.Size = UDim2.new(1, 0, 0, 30); InputFrame.Position = UDim2.new(0, 0, 1, -30); InputFrame.BorderSizePixel = 0; InputFrame.ZIndex = 8; InputFrame.Parent = MainFrame
+	local InputFrame = Instance.new("Frame"); InputFrame.Size = UDim2.new(1, 0, 0, 32); InputFrame.Position = UDim2.new(0, 0, 1, -32); InputFrame.BorderSizePixel = 0; InputFrame.ZIndex = 8; InputFrame.Parent = MainFrame
 	bind(InputFrame, "BackgroundColor3", "Header")
 	local InputLine = Instance.new("Frame"); InputLine.Size = UDim2.new(1, 0, 0, 1); InputLine.BorderSizePixel = 0; InputLine.ZIndex = 9; InputLine.Parent = InputFrame
 	bind(InputLine, "BackgroundColor3", "Border")
@@ -353,73 +341,24 @@ function lockinsense:Init(opts)
 	CommandBox.Text = ""; CommandBox.Font = Enum.Font.Code; CommandBox.TextSize = 11; CommandBox.TextXAlignment = Enum.TextXAlignment.Left; CommandBox.ClearTextOnFocus = false; CommandBox.Parent = InputFrame
 	bind(CommandBox, "TextColor3", "TextMain"); bind(CommandBox, "PlaceholderColor3", "TextMuted")
 
-	local downloadedAsset = ensureAsset(folder, OwnerLock.MascotFile, OwnerLock.MascotUrl)
-	local ownerAsset = (type(opts.MascotAsset) == "string" and opts.MascotAsset ~= "" and opts.MascotAsset) or downloadedAsset
-	local mascotAllowed = isOwner() and ownerAsset ~= ""
-	local mascotEnabled = mascotAllowed and OwnerLock.MascotEnabled
-	local mascotMode = string.lower(tostring(OwnerLock.MascotMode or "background"))
-	if mascotMode ~= "background" and mascotMode ~= "corner" and mascotMode ~= "attached" then
-		mascotMode = "background"
-	end
-	local mascotAlpha = math.clamp(tonumber(OwnerLock.MascotTransparency) or 0.52, 0, 1)
+	local mascotAsset = (type(opts.MascotAsset) == "string" and opts.MascotAsset ~= "" and opts.MascotAsset) or OwnerLock.MascotAssetId
+	local mascotAllowed = isOwner() and mascotAsset ~= ""
+	local mascotVisible = mascotAllowed and OwnerLock.MascotEnabled
 
 	local MascotFrame = Instance.new("ImageLabel")
 	MascotFrame.Name = "OwnerMascot"
 	MascotFrame.Active = false
+	MascotFrame.AnchorPoint = OwnerLock.CornerAnchor
+	MascotFrame.Position = OwnerLock.CornerPosition
+	MascotFrame.Size = OwnerLock.CornerSize
 	MascotFrame.BackgroundTransparency = 1
 	MascotFrame.ScaleType = Enum.ScaleType.Fit
-	MascotFrame.Image = mascotAllowed and ownerAsset or ""
+	MascotFrame.Image = mascotAllowed and mascotAsset or ""
 	MascotFrame.ImageColor3 = Color3.new(1, 1, 1)
-	MascotFrame.ImageTransparency = mascotAlpha
-	MascotFrame.Visible = false
-
-	local MascotShade = Instance.new("UIGradient")
-	MascotShade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.08),
-		NumberSequenceKeypoint.new(0.75, 0.25),
-		NumberSequenceKeypoint.new(1, 0.55),
-	})
-	MascotShade.Rotation = 90
-	MascotShade.Parent = MascotFrame
-
-	local function syncMascot()
-		if not mascotAllowed then
-			MascotFrame.Visible = false
-			return
-		end
-		MascotFrame.Active = false
-		if mascotMode == "background" then
-			MascotFrame.Parent = ContentClip
-			MascotFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-			MascotFrame.Position = UDim2.fromScale(0.5, 0.5)
-			MascotFrame.Size = UDim2.new(0.72, 0, 0.88, 0)
-			MascotFrame.ScaleType = Enum.ScaleType.Fit
-			MascotFrame.ImageTransparency = mascotAlpha
-			MascotFrame.ZIndex = 6
-			MascotShade.Enabled = true
-			MascotFrame.Visible = MainFrame.Visible and mascotEnabled
-		elseif mascotMode == "corner" then
-			MascotFrame.Parent = ScreenGui
-			MascotFrame.AnchorPoint = OwnerLock.CornerAnchor
-			MascotFrame.Position = OwnerLock.CornerPosition
-			MascotFrame.Size = OwnerLock.CornerSize
-			MascotFrame.ScaleType = Enum.ScaleType.Fit
-			MascotFrame.ImageTransparency = 0.04
-			MascotFrame.ZIndex = 16
-			MascotShade.Enabled = false
-			MascotFrame.Visible = MainFrame.Visible and mascotEnabled
-		else
-			MascotFrame.Parent = ContentClip
-			MascotFrame.AnchorPoint = Vector2.new(1, 1)
-			MascotFrame.Position = UDim2.new(1, -8, 1, -6)
-			MascotFrame.Size = OwnerLock.AttachedSize
-			MascotFrame.ScaleType = Enum.ScaleType.Fit
-			MascotFrame.ImageTransparency = 0.08
-			MascotFrame.ZIndex = 6
-			MascotShade.Enabled = false
-			MascotFrame.Visible = MainFrame.Visible and mascotEnabled
-		end
-	end
+	MascotFrame.ImageTransparency = OwnerLock.MascotTransparency
+	MascotFrame.Visible = mascotVisible
+	MascotFrame.ZIndex = 16
+	MascotFrame.Parent = ScreenGui
 
 	local api = {
 		ScreenGui = ScreenGui,
@@ -432,6 +371,7 @@ function lockinsense:Init(opts)
 		Themes = Themes,
 		CurrentTheme = themeName,
 		Credits = opts.Credits or { opts.Title or "LockinSense", opts.Credit or "created by hxdwp" },
+		ChatSpyEnabled = true,
 		Unloaded = false,
 	}
 
@@ -449,9 +389,50 @@ function lockinsense:Init(opts)
 	function api:RegisterConnection(c) if c and typeof(c) == "RBXScriptConnection" then table.insert(self.Connections, c) end end
 	function api:RegisterThread(t) if t then table.insert(self.Threads, t) end end
 
+	function api:SetMascotVisible(state)
+		if not mascotAllowed then return false end
+		mascotVisible = not not state
+		MascotFrame.Visible = mascotVisible
+		return true
+	end
+
+	local chatWindow = pcall(function() return TextChatService:FindFirstChild("ChatWindowConfiguration") end) and TextChatService:FindFirstChild("ChatWindowConfiguration") or nil
+	local chatConn
+
+	local function setChatSpy(state, silent)
+		local enabled = not not state
+		api.ChatSpyEnabled = enabled
+		if not chatWindow then
+			pcall(function() chatWindow = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration") end)
+		end
+		if chatWindow then
+			pcall(function() chatWindow.Enabled = enabled end)
+		end
+		if not silent then
+			pcall(function()
+				StarterGui:SetCore("ChatMakeSystemMessage", {
+					Text = enabled and "[LockinSense] ChatSpy enabled." or "[LockinSense] ChatSpy disabled.",
+					Color = Colors.Glow,
+				})
+			end)
+		end
+		if chatConn then pcall(function() chatConn:Disconnect() end); chatConn = nil end
+		if enabled then
+			pcall(function()
+				chatConn = TextChatService.MessageReceived:Connect(function(msg)
+					if api.Unloaded or not api.ChatSpyEnabled then return end
+					local src = msg.TextSource and msg.TextSource.Name or "System"
+					api:Log(string.format("[Chat] %s: %s", src, tostring(msg.Text)), "Glow")
+				end)
+				api:RegisterConnection(chatConn)
+			end)
+		end
+	end
+
 	function api:UnloadAll()
 		if self.Unloaded then return end
 		self.Unloaded = true
+		api.ChatSpyEnabled = false
 		for i = #self.Cleanups, 1, -1 do pcall(self.Cleanups[i]) end
 		table.clear(self.Cleanups)
 		for _, c in ipairs(self.Connections) do pcall(function() c:Disconnect() end) end
@@ -459,41 +440,6 @@ function lockinsense:Init(opts)
 		for _, t in ipairs(self.Threads) do pcall(task.cancel, t) end
 		table.clear(self.Threads)
 		pcall(function() if ScreenGui and ScreenGui.Parent then ScreenGui:Destroy() end end)
-	end
-
-	api:RegisterConnection(MainFrame:GetPropertyChangedSignal("AbsolutePosition"):Connect(syncMascot))
-	api:RegisterConnection(MainFrame:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncMascot))
-	api:RegisterConnection(MainFrame:GetPropertyChangedSignal("Visible"):Connect(syncMascot))
-
-	function api:SetMascotEnabled(state)
-		if not mascotAllowed then return false end
-		mascotEnabled = not not state
-		syncMascot()
-		return true
-	end
-
-	function api:SetMascotMode(mode)
-		if not mascotAllowed then return false end
-		local m = string.lower(tostring(mode or ""))
-		if m ~= "background" and m ~= "attached" and m ~= "corner" then return false end
-		mascotMode = m
-		syncMascot()
-		return true
-	end
-
-	function api:SetMascotAlpha(alpha)
-		if not mascotAllowed then return false end
-		local n = tonumber(alpha)
-		if not n then return false end
-		mascotAlpha = math.clamp(n, 0, 1)
-		syncMascot()
-		return true
-	end
-
-	function api:ResetMascot()
-		if not mascotAllowed then return false end
-		syncMascot()
-		return true
 	end
 
 	local lineOrder = 0
@@ -506,7 +452,7 @@ function lockinsense:Init(opts)
 		local left = Instance.new("TextLabel")
 		left.Size = UDim2.new(0, 156, 1, 0); left.BackgroundTransparency = 1; left.Text = cmdText; left.ZIndex = 9
 		left.Font = Enum.Font.Code; left.TextSize = 11; left.TextXAlignment = Enum.TextXAlignment.Left; left.Parent = row
-		left.TextColor3 = accentCmd and Colors.Accent or Colors.TextMain
+		left.TextColor3 = accentCmd and Colors.Glow or Colors.TextMain
 
 		local right = Instance.new("TextLabel")
 		right.Size = UDim2.new(1, -160, 1, 0); right.Position = UDim2.fromOffset(160, 0); right.BackgroundTransparency = 1; right.Text = descText; right.ZIndex = 9
@@ -556,11 +502,11 @@ function lockinsense:Init(opts)
 		if not t then return false end
 		Colors = t; self.CurrentTheme = key; lockinsense.CurrentTheme = key
 		for _, entry in ipairs(bindings) do
-			if entry.inst and entry.inst.Parent then entry.inst[entry.prop] = Colors[entry.key] end
+			if entry.inst and entry.inst.Parent then pcall(function() entry.inst[entry.prop] = Colors[entry.key] end) end
 		end
 		for _, rb in ipairs(rowBindings) do
 			if rb.left and rb.left.Parent then
-				rb.left.TextColor3 = rb.accent and Colors.Accent or Colors.TextMain
+				rb.left.TextColor3 = rb.accent and Colors.Glow or Colors.TextMain
 			end
 			if rb.right and rb.right.Parent then
 				rb.right.TextColor3 = Colors.TextDim
@@ -572,6 +518,7 @@ function lockinsense:Init(opts)
 			end
 		end
 		LoaderGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Colors.GradA), ColorSequenceKeypoint.new(1, Colors.GradB) })
+		MainGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Colors.GradA), ColorSequenceKeypoint.new(1, Colors.GradB) })
 		if saveDefault and writefile then ensureFolders(); pcall(writefile, folder .. "/themes/default.txt", key) end
 		return true
 	end
@@ -626,6 +573,7 @@ function lockinsense:Init(opts)
 			{ ">del <cfg>",    Descriptions.del_cfg },
 			{ ">list cfg",     Descriptions.list_cfg_desc },
 			{ ">mascot",       Descriptions.mascot_desc },
+			{ ">chatspy",      Descriptions.chatspy_desc },
 			{ ">credits",      Descriptions.credits_desc .. table.concat(self.Credits, " | ") },
 		}, 0.04)
 	end
@@ -642,9 +590,9 @@ function lockinsense:Init(opts)
 	UnloadDockBtn.MouseButton1Click:Connect(function() setDockOpen(false); api:UnloadAll() end)
 
 	local minimized, expanded = false, false
-	local normalSize = UDim2.fromOffset(540, 325)
-	local expandedSize = UDim2.fromOffset(680, 420)
-	local miniSize = UDim2.fromOffset(540, 34)
+	local normalSize = UDim2.fromOffset(552, 336)
+	local expandedSize = UDim2.fromOffset(690, 430)
+	local miniSize = UDim2.fromOffset(552, 36)
 
 	local function applyWindowState()
 		local targetSize = minimized and miniSize or (expanded and expandedSize or normalSize)
@@ -695,6 +643,7 @@ function lockinsense:Init(opts)
 				{ ">load <cfg>",    Descriptions.load, true },
 				{ ">del <cfg>",     Descriptions.del, true },
 				{ ">mascot",        Descriptions.mascot, true },
+				{ ">chatspy",       Descriptions.chatspy, true },
 				{ ">unload",        Descriptions.unload, true },
 			}
 			local customNames = {}
@@ -755,19 +704,18 @@ function lockinsense:Init(opts)
 			api:Log(ok and "Config deleted." or ("Delete failed: " .. tostring(err)), ok and "TextMain" or "Accent")
 		elseif cmd == "mascot" then
 			local sub = parts[2]
-			if sub == "off" then
-				api:Log(api:SetMascotEnabled(false) and "Mascot hidden." or "Owner locked.", "Accent")
-			elseif sub == "on" then
-				api:Log(api:SetMascotEnabled(true) and "Mascot shown." or "Owner locked.", "Accent")
-			elseif sub == "mode" and (parts[3] == "background" or parts[3] == "attached" or parts[3] == "corner") then
-				api:Log(api:SetMascotMode(parts[3]) and ("Mascot mode -> " .. parts[3]) or "Owner locked.", "Accent")
-			elseif sub == "alpha" and parts[3] then
-				api:Log(api:SetMascotAlpha(parts[3]) and ("Mascot alpha -> " .. tostring(mascotAlpha)) or "Owner locked.", "Accent")
-			elseif sub == "reset" then
-				api:Log(api:ResetMascot() and "Mascot position reset." or "Owner locked.", "TextMain")
+			if sub == "off" or sub == "hide" then
+				api:Log(api:SetMascotVisible(false) and "Mascot hidden." or "Owner locked.", "Accent")
+			elseif sub == "on" or sub == "show" then
+				api:Log(api:SetMascotVisible(true) and "Mascot shown." or "Owner locked.", "Accent")
 			else
-				api:Log(api:SetMascotEnabled(not mascotEnabled) and ("Mascot -> " .. tostring(mascotEnabled)) or "Owner locked.", "Accent")
+				api:Log(api:SetMascotVisible(not mascotVisible) and ("Mascot -> " .. tostring(mascotVisible)) or "Owner locked.", "Accent")
 			end
+		elseif cmd == "chatspy" then
+			local sub = parts[2]
+			local target = (sub == "on") and true or ((sub == "off") and false or (not api.ChatSpyEnabled))
+			setChatSpy(target, false)
+			api:Log("ChatSpy -> " .. tostring(api.ChatSpyEnabled), "Glow")
 		elseif cmd == "unload" then
 			api:UnloadAll()
 		elseif api.Commands[cmd] then
@@ -777,28 +725,45 @@ function lockinsense:Init(opts)
 		end
 	end)
 
-	task.spawn(function()
+	task.defer(function()
+		setChatSpy(true, true)
+	end)
+
+	local loaderDone = false
+	local function finishLoader()
+		if loaderDone or api.Unloaded then return end
+		loaderDone = true
+		pcall(function() LoaderFrame.Visible = false end)
+		pcall(function() TopDock.Visible = false end)
+		pcall(function() MainFrame.Visible = false end)
+		pcall(function()
+			ConsolePill.Visible = true
+			ConsolePill.Text = "Console"
+			local ti = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+			TweenService:Create(ConsolePill, ti, { Position = UDim2.new(0.5, 0, 0, 6), BackgroundTransparency = 0.08, TextTransparency = 0 }):Play()
+			TweenService:Create(PillStroke, ti, { Transparency = 0 }):Play()
+		end)
+	end
+
+	local loaderThread = task.spawn(function()
 		local steps = {
-			{ "Building Explorer", 0.35, 0.40 },
-			{ "Loading saved theme: " .. themeName, 0.72, 0.40 },
-			{ "Initializing console...", 1.00, 0.30 },
+			{ "Building Explorer", 0.35, 0.35 },
+			{ "Loading saved theme: " .. themeName, 0.72, 0.35 },
+			{ "Initializing console...", 1.00, 0.25 },
 		}
 		for _, s in ipairs(steps) do
-			if not LoaderFrame.Parent then return end
-			StatusLabel.Text = s[1]
-			TweenService:Create(BarFill, TweenInfo.new(s[3], Enum.EasingStyle.Quad), { Size = UDim2.new(s[2], 0, 1, 0) }):Play()
-			task.wait(s[3] + 0.06)
+			if api.Unloaded or not LoaderFrame.Parent then return end
+			pcall(function()
+				StatusLabel.Text = s[1]
+				TweenService:Create(BarFill, TweenInfo.new(s[3], Enum.EasingStyle.Quad), { Size = UDim2.new(s[2], 0, 1, 0) }):Play()
+			end)
+			task.wait(s[3] + 0.05)
 		end
-		LoaderFrame.Visible = false
-		TopDock.Visible = false
-		MainFrame.Visible = false
-
-		ConsolePill.Visible = true
-		ConsolePill.Text = "Console"
-		local ti = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-		TweenService:Create(ConsolePill, ti, { Position = UDim2.new(0.5, 0, 0, 6), BackgroundTransparency = 0.08, TextTransparency = 0 }):Play()
-		TweenService:Create(PillStroke, ti, { Transparency = 0 }):Play()
+		finishLoader()
 	end)
+	api:RegisterThread(loaderThread)
+
+	task.delay(2.2, finishLoader)
 
 	return api
 end
