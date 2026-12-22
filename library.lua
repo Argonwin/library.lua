@@ -2,12 +2,11 @@ local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local TextChatService = game:GetService("TextChatService")
 local ContentProvider = game:GetService("ContentProvider")
 local CoreGui = game:GetService("CoreGui")
 
 local LocalPlayer = Players.LocalPlayer
-local DefaultUser = LocalPlayer and LocalPlayer.Name or "worldwarrior10"
+local DefaultUser = LocalPlayer and LocalPlayer.Name or "trzeztuzu"
 
 local OwnerLock = {
 	UserIds = {
@@ -724,21 +723,6 @@ function lockinsense:Init(opts)
 		else
 			api:Log("Unknown command: " .. raw, "Accent")
 		end
-	end)
-
-	task.defer(function()
-		pcall(function()
-			local chatWindow = TextChatService:FindFirstChild("ChatWindowConfiguration") or TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
-			if chatWindow then chatWindow.Enabled = true end
-		end)
-		pcall(function()
-			local conn = TextChatService.MessageReceived:Connect(function(msg)
-				if api.Unloaded then return end
-				local src = msg.TextSource and msg.TextSource.Name or "System"
-				api:Log(string.format("[Chat] %s: %s", src, tostring(msg.Text)), "Glow")
-			end)
-			api:RegisterConnection(conn)
-		end)
 	end)
 
 	local loaderDone = false
