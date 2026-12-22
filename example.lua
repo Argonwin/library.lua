@@ -21,11 +21,13 @@ local function printSettings(api)
 		{ "theme",         "current: " .. api.CurrentTheme, true },
 		{ ">theme <name>", "- switch active theme" },
 		{ ">savetheme",    "- save current default theme" },
+		{ "", "", false },
 		{ ">save <cfg>",   "- save config file" },
 		{ ">load <cfg>",   "- load config file" },
 		{ ">del <cfg>",    "- delete config file" },
 		{ ">list cfg",     "- list saved configs" },
-		{ ">mascot",       "- toggle / mode / alpha / reset mascot" },
+		{ "", "", false },
+		{ ">mascot",       "- show / hide mascot" },
 		{ ">credits",      "- " .. table.concat(Credits, " | ") },
 	}, 0.04)
 end
@@ -36,15 +38,18 @@ UI:SetHelpRows({
 	{ ">help",         "- Show this command list", true },
 	{ ">clear",        "- Clear console output", true },
 	{ ">settings",     "- Show console settings & cfg", true },
+	{ ">players",      "- List all players in server", true },
+	{ "", "", false },
 	{ ">themes",       "- List all 12 themes", true },
 	{ ">theme <name>", "- Switch active theme", true },
 	{ ">savetheme",    "- Save default theme", true },
-	{ ">players",      "- List all players in server", true },
-	{ ">list cfg",     "- List saved configs", true },
+	{ "", "", false },
 	{ ">save <cfg>",   "- Save config", true },
 	{ ">load <cfg>",   "- Load config", true },
 	{ ">del <cfg>",    "- Delete config", true },
-	{ ">mascot",       "- background / attached / corner / alpha", true },
+	{ ">list cfg",     "- List saved configs", true },
+	{ "", "", false },
+	{ ">mascot",       "- show / hide mascot", true },
 	{ ">unload",       "- Unload console & cleanup", true },
 })
 
@@ -138,30 +143,20 @@ UI:RegisterCommand("del", "Delete config", function(_, api, trimmed)
 	api:Log(ok and "Config deleted." or ("Delete failed: " .. tostring(err)), ok and "TextMain" or "Accent")
 end)
 
-UI:RegisterCommand("mascot", "background / attached / corner / alpha", function(parts, api)
+UI:RegisterCommand("mascot", "show / hide mascot", function(parts, api)
 	local sub = parts[2]
-	local st = api:GetMascotState()
-	if sub == "off" then
+	if sub == "off" or sub == "hide" then
 		api:Log(api:SetMascotEnabled(false) and "Mascot hidden." or "Owner locked.", "Accent")
-	elseif sub == "on" then
+	elseif sub == "on" or sub == "show" then
 		api:Log(api:SetMascotEnabled(true) and "Mascot shown." or "Owner locked.", "Accent")
-	elseif sub == "mode" and (parts[3] == "background" or parts[3] == "attached" or parts[3] == "corner") then
-		api:Log(api:SetMascotMode(parts[3]) and ("Mascot mode -> " .. parts[3]) or "Owner locked.", "Accent")
-	elseif sub == "alpha" and parts[3] then
-		api:Log(api:SetMascotAlpha(parts[3]) and ("Mascot alpha -> " .. tostring(parts[3])) or "Owner locked.", "Accent")
-	elseif sub == "reset" then
-		api:Log(api:ResetMascot() and "Mascot position reset." or "Owner locked.", "TextMain")
 	else
-		api:Log(api:SetMascotEnabled(not st.enabled) and ("Mascot -> " .. tostring(not st.enabled)) or "Owner locked.", "Accent")
+		local nextState = not api:GetMascotEnabled()
+		api:Log(api:SetMascotEnabled(nextState) and ("Mascot -> " .. (nextState and "shown" or "hidden")) or "Owner locked.", "Accent")
 	end
 end)
 
 UI:RegisterCommand("unload", "Unload console & cleanup", function(_, api)
 	api:UnloadAll()
-end)
-
-UI:RegisterCommand("ping", "Test console response", function(_, api)
-	api:Log("pong", "TextMain")
 end)
 
 pcall(function()
