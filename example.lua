@@ -5,13 +5,18 @@ local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/Argon
 
 local UI = Library:Init({
 	Folder = "LockinSenseSettings",
-	Name = "LockinSenseUI",
-	Title = "Winhvh",
-	Tag = "LockinSense [CONSOLE]",
-	Subtitle = "Winhvh universal console",
+	Name = "LockinSense",
+	Title = "LockinSense",
+	Tag = "[CONSOLE]",
+	Subtitle = "based of winhvh",
 	Credit = "created by hxdwp",
 	Theme = "agent",
 	Keybind = Enum.KeyCode.RightControl,
+	DockIcons = {
+		console  = "rbxassetid://3926305904",
+		settings = "rbxassetid://3926305904",
+		unload   = "rbxassetid://3926305904",
+	},
 })
 
 local Credits = { "LockinSense", "created by hxdwp" }
@@ -29,7 +34,7 @@ local function printSettings(api)
 		{ "", "", false },
 		{ ">mascot",       "- show / hide mascot" },
 		{ ">credits",      "- " .. table.concat(Credits, " | ") },
-	}, 0.04)
+	})
 end
 
 UI:OnSettingsDock(printSettings)
@@ -67,7 +72,7 @@ UI:RegisterCommand("help", "Show command list", function(_, api)
 			table.insert(rows, { ">" .. name, "- " .. desc, true })
 		end
 	end
-	api:LogRows(rows, 0.04)
+	api:LogRows(rows)
 end)
 
 UI:RegisterCommand("clear", "Clear console output", function(_, api)
@@ -92,7 +97,7 @@ UI:RegisterCommand("themes", "List all 12 themes", function(_, api)
 		local active = tName == api.CurrentTheme
 		table.insert(rows, { tName, active and "- active" or "- theme", active })
 	end
-	api:LogRows(rows, 0.035)
+	api:LogRows(rows)
 end)
 
 UI:RegisterCommand("theme", "Switch active theme", function(parts, api)
@@ -111,7 +116,7 @@ UI:RegisterCommand("players", "List all players in server", function(_, api)
 		local isSelf = plr == Players.LocalPlayer
 		table.insert(rows, { plr.Name, plr.DisplayName .. (isSelf and " - you" or " - player"), isSelf })
 	end
-	api:LogRows(rows, 0.04)
+	api:LogRows(rows)
 end)
 
 UI:RegisterCommand("list cfg", "List saved configs", function(_, api)
@@ -121,7 +126,7 @@ UI:RegisterCommand("list cfg", "List saved configs", function(_, api)
 	else
 		local rows = {}
 		for _, c in ipairs(cfgs) do table.insert(rows, { c, "- config", false }) end
-		api:LogRows(rows, 0.04)
+		api:LogRows(rows)
 	end
 end)
 
