@@ -2,7 +2,6 @@ local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local ContentProvider = game:GetService("ContentProvider")
 local CoreGui = game:GetService("CoreGui")
 
 local LocalPlayer = Players.LocalPlayer
@@ -107,10 +106,10 @@ local Themes = {
 	graphite   = { BgDark = Color3.fromRGB(16, 16, 16), Header = Color3.fromRGB(20, 20, 20), Border = Color3.fromRGB(54, 54, 54), Accent = Color3.fromRGB(205, 205, 205), TextMain = Color3.fromRGB(234, 234, 234), TextDim = Color3.fromRGB(156, 156, 156), TextMuted = Color3.fromRGB(104, 104, 104), GradA = Color3.fromRGB(14, 14, 14), GradB = Color3.fromRGB(34, 34, 34) },
 }
 
-local DockIcons = {
-	console  = { id = "rbxassetid://88042709413462",  fallbackId = "rbxassetid://3926305904", offset = Vector2.new(964, 324), size = Vector2.new(36, 36) },
-	settings = { id = "rbxassetid://121124625180976", fallbackId = "rbxassetid://3926305904", offset = Vector2.new(116, 124), size = Vector2.new(36, 36) },
-	unload   = { id = "rbxassetid://139209471788179", fallbackId = "rbxassetid://3926305904", offset = Vector2.new(924, 724), size = Vector2.new(36, 36) },
+local DefaultIcons = {
+	console  = { id = "rbxassetid://3926305904", offset = Vector2.new(964, 324), size = Vector2.new(36, 36) },
+	settings = { id = "rbxassetid://3926305904", offset = Vector2.new(116, 124), size = Vector2.new(36, 36) },
+	unload   = { id = "rbxassetid://3926305904", offset = Vector2.new(924, 724), size = Vector2.new(36, 36) },
 }
 
 local lockinsense = { Version = "v11-console", Themes = Themes }
@@ -242,55 +241,26 @@ function lockinsense:Init(opts)
 	bind(DockStroke, "Color", "Border")
 	Instance.new("UICorner", TopDock).CornerRadius = UDim.new(0, 4)
 
-	local dockIcons = {}
-	local useFallbackIcons = opts.UseFallbackIcons == true
-
-	local function applyIconSpec(ic, spec, forceFallback)
-		if not spec then return end
-		if forceFallback or useFallbackIcons then
-			ic.Image = spec.fallbackId or "rbxassetid://3926305904"
-			ic.ImageRectOffset = spec.offset or Vector2.zero
-			ic.ImageRectSize = spec.size or Vector2.new(36, 36)
-		else
-			ic.Image = spec.id or spec.fallbackId or "rbxassetid://3926305904"
-			ic.ImageRectOffset = Vector2.zero
-			ic.ImageRectSize = Vector2.zero
-		end
-	end
-
+	local userIcons = type(opts.DockIcons) == "table" and opts.DockIcons or {}
 	local function makeDockBtn(key, label, x, colorKey)
-		local spec = DockIcons[key]
+		local spec = userIcons[key] or DefaultIcons[key]
 		local b = Instance.new("TextButton"); b.Size = UDim2.fromOffset(54, 42); b.Position = UDim2.fromOffset(x, 5); b.BackgroundTransparency = 1; b.Text = ""; b.ZIndex = 23; b.Parent = TopDock
 		local ic = Instance.new("ImageLabel"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.new(0.5, 0, 0, 2); ic.AnchorPoint = Vector2.new(0.5, 0); ic.BackgroundTransparency = 1; ic.ZIndex = 23; ic.Parent = b
-		applyIconSpec(ic, spec, false)
+		if type(spec) == "table" then
+			ic.Image = spec.id or ""
+			ic.ImageRectOffset = spec.offset or Vector2.zero
+			ic.ImageRectSize = spec.size or Vector2.zero
+		else
+			ic.Image = tostring(spec or "")
+		end
 		bind(ic, "ImageColor3", colorKey or "TextMain")
 		local tx = Instance.new("TextLabel"); tx.Size = UDim2.new(1, 0, 0, 14); tx.Position = UDim2.fromOffset(0, 24); tx.BackgroundTransparency = 1; tx.Text = label; tx.Font = Enum.Font.Gotham; tx.TextSize = 9; tx.ZIndex = 23; tx.Parent = b
 		bind(tx, "TextColor3", colorKey or "TextDim")
-		dockIcons[key] = { image = ic, spec = spec }
 		return b
 	end
 	local ConsoleDockBtn  = makeDockBtn("console",  "console",  6)
 	local SettingsDockBtn = makeDockBtn("settings", "settings", 66)
 	local UnloadDockBtn   = makeDockBtn("unload",   "unload",   126, "Accent")
-
-	task.spawn(function()
-		if useFallbackIcons then return end
-		local targets = {}
-		for _, item in pairs(dockIcons) do
-			if item.spec and item.spec.id then
-				table.insert(targets, item.image)
-			end
-		end
-		if #targets > 0 then
-			pcall(function() ContentProvider:PreloadAsync(targets) end)
-		end
-		task.wait(0.8)
-		for _, item in pairs(dockIcons) do
-			if item.image and item.image.Parent and not item.image.IsLoaded then
-				applyIconSpec(item.image, item.spec, true)
-			end
-		end
-	end)
 
 	local MainFrame = Instance.new("Frame")
 	MainFrame.Name = "MainFrame"
@@ -441,15 +411,29 @@ function lockinsense:Init(opts)
 	end
 
 	local lineOrder = 0
+	local scrollQueued = false
+	local function queueScroll()
+		if scrollQueued then return end
+		scrollQueued = true
+		task.defer(function()
+			scrollQueued = false
+			if OutputScroll.Parent then
+				OutputScroll.CanvasPosition = Vector2.new(0, OutputScroll.AbsoluteCanvasSize.Y)
+			end
+		end)
+	end
+
 	local function addRow(cmdText, descText, accentCmd)
 		if api.Unloaded or not OutputScroll.Parent then return end
 		lineOrder += 1
+		local isSpacer = cmdText == "" and descText == ""
 		local row = Instance.new("Frame")
-		row.LayoutOrder = lineOrder; row.Size = UDim2.new(1, -10, 0, 16); row.BackgroundTransparency = 1; row.ZIndex = 8; row.Parent = OutputScroll
-
-		if cmdText == "" and descText == "" then
-			return
-		end
+		row.LayoutOrder = lineOrder
+		row.Size = UDim2.new(1, -10, 0, isSpacer and 8 or 16)
+		row.BackgroundTransparency = 1
+		row.ZIndex = 8
+		row.Parent = OutputScroll
+		if isSpacer then return end
 
 		local left = Instance.new("TextLabel")
 		left.Size = UDim2.new(0, 156, 1, 0); left.BackgroundTransparency = 1; left.Text = cmdText; left.ZIndex = 9
@@ -483,26 +467,15 @@ function lockinsense:Init(opts)
 		local fallbackColor = type(colorKeyOrColor) == "Color3" and colorKeyOrColor or Colors.TextDim
 		lbl.TextColor3 = colorKey and (Colors[colorKey] or Colors.TextDim) or fallbackColor
 		table.insert(logBindings, { lbl = lbl, key = colorKey })
-
-		task.defer(function()
-			if OutputScroll.Parent then OutputScroll.CanvasPosition = Vector2.new(0, OutputScroll.AbsoluteCanvasSize.Y) end
-		end)
+		queueScroll()
 	end
 
-	function api:LogRows(entries, delaySec)
-		if type(entries) ~= "table" then return end
-		local step = delaySec or 0.04
-		local th = task.spawn(function()
-			for _, entry in ipairs(entries) do
-				if self.Unloaded or not OutputScroll.Parent then return end
-				addRow(entry[1], entry[2], entry[3])
-				task.defer(function()
-					if OutputScroll.Parent then OutputScroll.CanvasPosition = Vector2.new(0, OutputScroll.AbsoluteCanvasSize.Y) end
-				end)
-				if step > 0 then task.wait(step) end
-			end
-		end)
-		self:RegisterThread(th)
+	function api:LogRows(entries)
+		if type(entries) ~= "table" or self.Unloaded or not OutputScroll.Parent then return end
+		for _, entry in ipairs(entries) do
+			addRow(entry[1], entry[2], entry[3])
+		end
+		queueScroll()
 	end
 
 	function api:SetTheme(name, saveDefault)
